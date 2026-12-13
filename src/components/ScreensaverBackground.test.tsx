@@ -37,12 +37,13 @@ describe('ScreensaverBackground', () => {
     vi.mocked(useStoredImage).mockReturnValue({ url: 'blob:background-1' });
     const { container } = render(<ScreensaverBackground />);
 
+    const background = container.firstElementChild as HTMLDivElement;
     expect(useStoredImage).toHaveBeenCalledWith('background-1');
-    expect(container.firstChild).toHaveStyle({
+    expect(background).toHaveStyle({
       backgroundImage: 'url("blob:background-1")',
-      backgroundPosition: 'center',
       backgroundSize: 'cover',
     });
+    expect(background.style.backgroundPosition).toMatch(/^center(?: center)?$/);
   });
 
   it('applies negative 24px inset when antiBurnIn is active and normal inset-0 when disabled', () => {
