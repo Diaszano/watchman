@@ -199,20 +199,16 @@ describe('useAnimationLoop', () => {
       }),
     );
 
-    // Initial frame
-    runFrame(17);
-
-    // Advance time past 5s to trigger drift target change
+    // The animation loop caps each time step, so simulate frames past the drift threshold.
     vi.spyOn(Math, 'random').mockReturnValue(0.8);
-    runFrame(5100);
-    runFrame(5200);
+    for (let now = 100; now <= 6_000; now += 100) runFrame(now);
 
-    expect(background.style.transform).toMatch(/^translate\(-?\d+(\.\d+)?px, -?\d+(\.\d+)?px\)$/);
+    expect(background.style.transform).toMatch(/^translate\([1-9]\d*px,\s*[1-9]\d*px\)$/);
     expect(context.setTransform).toHaveBeenCalled();
 
     // Disable antiBurnIn
     useSettings.getState().set('antiBurnIn', false);
-    runFrame(5300);
+    runFrame(6_100);
 
     expect(background.style.transform).toBe('');
 
