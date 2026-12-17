@@ -19,7 +19,7 @@ playwright-report/
 .opencode/
 .superpowers/
 docs/superpowers/
-package-lock.json
+bun.lock
 *.tsbuildinfo
 *.log
 # written by semantic-release on every release, in its own style

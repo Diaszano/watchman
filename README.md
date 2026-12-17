@@ -77,35 +77,35 @@ TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Biome 
 
 ## Installation
 
-Requires Node.js 24 (run `nvm use` when nvm is installed).
+Requires the tools pinned in [`mise.toml`](mise.toml) (run `mise install` with [mise](https://mise.jdx.dev/)).
 
 ```bash
 git clone https://github.com/Diaszano/watchman.git
 cd watchman
-npm ci
+bun install
 ```
 
-Use `npm install` only when intentionally changing dependencies, because it updates `package-lock.json`.
+Use `bun install --frozen-lockfile` to install exactly what `bun.lock` records; a plain `bun install` may update the lockfile.
 
 ### Development
 
 ```bash
-npm run dev        # Vite dev server (HMR) at http://localhost:5173
+bun run dev        # Vite dev server (HMR) at http://localhost:5173
 ```
 
 ### Other scripts
 
 ```bash
-npm run build      # type-check + production build to dist/
-npm run preview    # preview the production build
-npm run lint       # Biome linter
-npm run format     # Prettier
-npm run format:check # verify Prettier formatting without modifying files
-npm test           # Vitest
-npm run test:watch # Vitest watch mode
-npm run test:commits # validate local commit messages
-npm run test:release # validate the release configuration
-npm run audit:production # audit runtime dependencies
+bun run build      # type-check + production build to dist/
+bun run preview    # preview the production build
+bun run lint       # Biome linter
+bun run format     # Prettier
+bun run format:check # verify Prettier formatting without modifying files
+bun run test       # Vitest
+bun run test:watch # Vitest watch mode
+bun run test:commits # validate local commit messages
+bun run test:release # validate the release configuration
+bun run audit:production # audit runtime dependencies
 ```
 
 ## Contributing
@@ -118,7 +118,7 @@ fix(canvas): correct rendering behavior
 chore(ci): maintain automation
 ```
 
-`npm ci` configures the Husky `commit-msg` hook. The same rules are checked against every pull request commit in CI.
+`bun install` configures the Husky `commit-msg` hook. The same rules are checked against every pull request commit in CI.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, branch policy, and pull request checklist.
 
@@ -153,7 +153,7 @@ availability, and PWA installation is browser-dependent.
 
 ## Production deployment
 
-`Dockerfile` uses a multi-stage build with digest-pinned base images: Node.js 24 LTS compiles the
+`Dockerfile` uses a multi-stage build: Bun (the version pinned in `mise.toml`) compiles the
 static bundle, then NGINX 1.30.3 Alpine Slim serves only `dist/`. The runtime
 runs as the non-root `nginx` user on port 8080, provides `/health`, uses a
 read-only root filesystem under Compose, and sends baseline browser security
@@ -161,8 +161,8 @@ headers. `nginx.conf` also handles compression, immutable caching for
 fingerprinted assets, SPA fallback, and revalidation for the application shell
 and PWA metadata.
 
-Base image tags are pinned to immutable digests in `Dockerfile` and
-`Dockerfile.dev`. When updating a digest, rebuild the image and run the local
+The NGINX base image is pinned to an immutable digest, and the Bun image follows
+`mise.toml`. When updating either, rebuild the image and run the local
 container verification and Trivy scan before publishing it.
 
 The production build also upgrades Alpine packages with `apk upgrade`. Those
@@ -210,7 +210,7 @@ src/
 
 ## Security
 
-To report a vulnerability privately, see the [security policy](SECURITY.md). Run `npm audit` to inspect development tools too; `npm run audit:production` checks runtime dependencies.
+To report a vulnerability privately, see the [security policy](SECURITY.md). Run `bun audit` to inspect development tools too; `bun run audit:production` checks runtime dependencies.
 
 ## License
 
