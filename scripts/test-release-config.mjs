@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { analyzeCommits } from '@semantic-release/commit-analyzer';
 import { generateNotes } from '@semantic-release/release-notes-generator';
 import { load } from 'js-yaml';
@@ -63,40 +60,13 @@ assert.match(generatedNotes, /### Features/i);
 assert.match(generatedNotes, /\*\*ui:\*\* example/);
 
 const releaseWorkflow = load(await readFile('.github/workflows/release.yml', 'utf8'));
-const releaseSteps = releaseWorkflow.jobs.docker.steps;
-const buildTags = releaseSteps.find((entry) => entry.name === 'Build Docker tags');
-assert.ok(buildTags?.run, 'Release workflow must define a "Build Docker tags" step');
-
-const runBuildTags = async (version) => {
-  const outputDirectory = await mkdtemp(join(tmpdir(), 'watchman-docker-tags-'));
-  const outputFile = join(outputDirectory, 'output');
-  try {
-    const result = spawnSync('bash', ['-c', `set -euo pipefail\n${buildTags.run}`], {
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        GITHUB_OUTPUT: outputFile,
-        GHCR_IMAGE: 'ghcr.io/example/watchman',
-        VERSION: version,
-      },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    return await readFile(outputFile, 'utf8');
-  } finally {
-    await rm(outputDirectory, { recursive: true, force: true });
-  }
-};
-
-assert.equal(
-  await runBuildTags('2.3.4'),
-  [
-    'primary_image=ghcr.io/example/watchman:2.3.4',
-    'tags<<EOF',
-    'ghcr.io/example/watchman:latest',
-    'ghcr.io/example/watchman:2.3.4',
-    'ghcr.io/example/watchman:2.3',
-    'ghcr.io/example/watchman:2',
-    'EOF',
-    '',
-  ].join('\n'),
-);
+// The image is built, tagged (X.Y.Z, X.Y, X, latest) and pushed by the shared workflow
+const docker = releaseWorkflow.jobs.docker;
+assert.match(docker.uses, /^Diaszano\/workflows\/\.github\/workflows\/docker\.yml@v2$/);
+assert.equal(docker.needs, 'release');
+assert.equal(docker.with.ref, '${{ needs.release.outputs.tag }}');
+assert.equal(docker.with.version, '${{ needs.release.outputs.version }}');
+assert.equal(docker.with.platforms, 'linux/amd64,linux/arm64');
+assert.equal(docker.with.sbom, true);
+assert.equal(docker.permissions.packages, 'write');
+assert.equal(docker.permissions.contents, 'write');

@@ -23,74 +23,16 @@ jobs:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   docker:
-    name: Docker image
     needs: release
     if: needs.release.outputs.released == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
     permissions:
+      # contents: write attaches the SBOM to the GitHub release
       contents: write
       packages: write
-    steps:
-      - name: Checkout the release tag
-        uses: actions/checkout@v7
-        with:
-          ref: v${{ needs.release.outputs.version }}
-          persist-credentials: false
-
-      - name: Build Docker tags
-        id: docker-tags
-        shell: bash
-        env:
-          GHCR_IMAGE: ghcr.io/${{ github.repository }}
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          GHCR_IMAGE="${GHCR_IMAGE,,}"
-          major="${VERSION%%.*}"
-          remainder="${VERSION#*.}"
-          minor="${remainder%%.*}"
-          echo "primary_image=${GHCR_IMAGE}:${VERSION}" >> "$GITHUB_OUTPUT"
-          {
-            echo 'tags<<EOF'
-            echo "${GHCR_IMAGE}:latest"
-            echo "${GHCR_IMAGE}:${VERSION}"
-            echo "${GHCR_IMAGE}:${major}.${minor}"
-            echo "${GHCR_IMAGE}:${major}"
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Build and push image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.docker-tags.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Generate SBOM
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          image: ${{ steps.docker-tags.outputs.primary_image }}
-          format: spdx-json
-          output-file: sbom.spdx.json
-
-      - name: Upload SBOM to release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: v${{ needs.release.outputs.version }}
-        run: gh release upload "$VERSION" sbom.spdx.json --clobber
+    uses: Diaszano/workflows/.github/workflows/docker.yml@v2
+    with:
+      ref: ${{ needs.release.outputs.tag }}
+      version: ${{ needs.release.outputs.version }}
+      platforms: linux/amd64,linux/arm64
+      sbom: true
+      timeout-minutes: 45
