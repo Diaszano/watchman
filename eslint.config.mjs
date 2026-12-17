@@ -31,7 +31,7 @@ export default [
     },
   },
   {
-    files: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+    files: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'tests/**/*.ts'],
     languageOptions: {
       globals: {
         ...globals.browser,

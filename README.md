@@ -118,7 +118,15 @@ fix(canvas): correct rendering behavior
 chore(ci): maintain automation
 ```
 
-`bun install` configures the Husky `commit-msg` hook. The same rules are checked against every pull request commit in CI.
+`bun install` installs the [Lefthook](https://lefthook.dev/) git hooks:
+
+| Stage        | What runs                                                                         |
+| ------------ | --------------------------------------------------------------------------------- |
+| `pre-commit` | Branch name, Prettier and ESLint on staged files; actionlint on changed workflows |
+| `commit-msg` | commitlint                                                                        |
+| `pre-push`   | Typecheck and tests                                                               |
+
+The same rules are checked against every pull request in CI. In a clone made before the move from Husky, run `git config --unset core.hooksPath` once so Lefthook can install its hooks.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, branch policy, and pull request checklist.
 

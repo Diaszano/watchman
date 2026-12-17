@@ -16,8 +16,7 @@ jobs:
   release:
     uses: Diaszano/workflows/.github/workflows/release.yml@v2
     with:
-      # HUSKY=0: the release commit is made by semantic-release, without the local hooks
-      install: HUSKY=0 bun install --frozen-lockfile
+      install: bun install --frozen-lockfile
       verify: mise run ci
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

@@ -118,7 +118,15 @@ fix(canvas): correct rendering behavior
 chore(ci): maintain automation
 ```
 
-O `bun install` configura o hook `commit-msg` do Husky. As mesmas regras são verificadas em todos os commits de pull requests no CI.
+O `bun install` instala os hooks de git do [Lefthook](https://lefthook.dev/):
+
+| Etapa        | O que roda                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `pre-commit` | Nome da branch, Prettier e ESLint nos arquivos preparados; actionlint nos workflows alterados |
+| `commit-msg` | commitlint                                                                                    |
+| `pre-push`   | Typecheck e testes                                                                            |
+
+As mesmas regras são verificadas em todos os pull requests no CI. Num clone feito antes da troca do Husky, execute `git config --unset core.hooksPath` uma vez para o Lefthook conseguir instalar os hooks.
 
 Consulte o [CONTRIBUTING.md](CONTRIBUTING.md) para conhecer o fluxo de desenvolvimento, a política de branches e a lista de verificação para pull requests.
 

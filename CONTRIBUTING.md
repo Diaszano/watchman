@@ -23,7 +23,7 @@ you get started.
    cd watchman
    ```
 
-2. **Install the tools pinned in `mise.toml`** (`mise install`), then **install the locked dependencies** (this also sets up Husky git hooks):
+2. **Install the tools pinned in `mise.toml`** (`mise install`), then **install the locked dependencies** (this also installs the Lefthook git hooks):
 
    ```bash
    bun install --frozen-lockfile
@@ -56,7 +56,10 @@ bun run format:check
 ## Commit Convention
 
 This project follows [Conventional Commits](https://www.conventionalcommits.org/).
-A Husky `commit-msg` hook validates your commits automatically.
+Lefthook hooks check your work automatically: the branch name, Prettier and ESLint before each
+commit, commitlint on the message, and typecheck and tests before each push. Branch names follow
+`<type>/<kebab-case-description>` (for example, `feat/add-clock-mode`), and commits to `main` are
+blocked. In a clone made before the move from Husky, run `git config --unset core.hooksPath` once.
 
 ### Format
 
