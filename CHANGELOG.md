@@ -1,3 +1,9 @@
+## [1.7.2](https://github.com/Diaszano/watchman/compare/v1.7.1...v1.7.2) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** bump terser from 5.49.0 to 5.51.4 ([#100](https://github.com/Diaszano/watchman/issues/100)) ([b190878](https://github.com/Diaszano/watchman/commit/b190878541881fa17b855f020de310d028518bfa))
+
 # Changelog
 
 ## [1.0.3](https://github.com/Diaszano/watchman/compare/v1.0.2...v1.0.3) (2026-07-19)
