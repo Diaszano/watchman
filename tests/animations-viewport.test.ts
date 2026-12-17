@@ -1,7 +1,7 @@
 import './helpers/dom';
 import { afterEach, describe, expect, test, mock } from 'bun:test';
 import { restoreImage, stubImage } from './helpers/image';
-import { defaultSettings } from '../src/stores/settingsStore';
+import { defaultSettings } from '../src/lib/settings';
 import type { AnimationFrame, Settings } from '../src/lib/types';
 import { createClock } from '../src/lib/animations/clock';
 import { createCustomLogo } from '../src/lib/animations/customLogo';

@@ -10,6 +10,18 @@ const { draw, getAnimation } = vi.hoisted(() => ({
 vi.mock('@/lib/animations', () => ({
   getAnimation,
   getNextInPlaylist: vi.fn(),
+  animationIds: [
+    'dvd',
+    'clock',
+    'particles',
+    'bubbles',
+    'starfield',
+    'matrix',
+    'neon',
+    'shapes',
+    'logo',
+    'text',
+  ],
 }));
 
 const mockStorage = vi.hoisted(() => {

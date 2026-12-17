@@ -1,6 +1,6 @@
 import './helpers/dom';
 import { afterEach, beforeEach, describe, expect, test, mock, spyOn } from 'bun:test';
-import { defaultSettings } from '../src/stores/settingsStore';
+import { defaultSettings } from '../src/lib/settings';
 import type { AnimationFrame, Settings } from '../src/lib/types';
 import { createBubbles } from '../src/lib/animations/bubbles';
 import { createClock } from '../src/lib/animations/clock';

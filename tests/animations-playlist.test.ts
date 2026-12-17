@@ -1,7 +1,7 @@
 import './helpers/dom';
 import { describe, expect, test } from 'bun:test';
 import { getNextInPlaylist } from '../src/lib/animations/index';
-import { defaultSettings } from '../src/stores/settingsStore';
+import { defaultSettings } from '../src/lib/settings';
 import type { Settings } from '../src/lib/types';
 
 const base = (over: Partial<Settings>): Settings => ({ ...defaultSettings, ...over });
