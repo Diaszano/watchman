@@ -20,7 +20,7 @@ const dockerfile = await readFile('Dockerfile', 'utf8');
 const developmentDockerfile = await readFile('Dockerfile.dev', 'utf8');
 
 // The Bun image of both Dockerfiles must match mise.toml
-const bun = (await readFile('mise.toml', 'utf8')).match(/^bun = "(.*)"/m)[1];
+const bun = (await readFile('mise.toml', 'utf8')).match(/^bun = "([^"]*)"/m)[1];
 const bunStage = new RegExp(`^FROM oven/bun:${bun.replaceAll('.', '\\.')}( AS build)?$`, 'm');
 assert.match(dockerfile, bunStage);
 assert.match(developmentDockerfile, bunStage);
