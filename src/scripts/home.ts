@@ -2,6 +2,7 @@ import type { AnimationCategory } from '../lib/animations/previews';
 import { filterAnimations } from '../lib/animations/previews';
 import { nextIndex } from '../lib/roving';
 import { withBase } from '../lib/url';
+import { bindDialog } from './dialog';
 import { initPage } from './page';
 import { settings } from './settings-store';
 
@@ -9,6 +10,9 @@ import { settings } from './settings-store';
 if (location.hash === '#/play') location.replace(withBase('/play/'));
 
 initPage();
+
+const shortcuts = bindDialog(document.querySelector<HTMLDialogElement>('#shortcuts-dialog')!);
+document.querySelector('[data-open="shortcuts"]')!.addEventListener('click', shortcuts.open);
 
 const play = () => location.assign(withBase('/play/'));
 const search = document.querySelector<HTMLInputElement>('[data-search]')!;

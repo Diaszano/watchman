@@ -135,4 +135,19 @@ describe('home', () => {
     );
     await page.close();
   }, 30_000);
+
+  test('the shortcuts dialog opens from the header and gives the focus back', async () => {
+    const { page, errors } = await open('');
+    const opener = page.locator('[data-open="shortcuts"]');
+    const isOpen = () =>
+      page.locator('#shortcuts-dialog').evaluate((d) => (d as HTMLDialogElement).open);
+    await opener.click();
+    expect(await isOpen()).toBe(true);
+    expect(await page.locator('#shortcuts-dialog kbd').count()).toBe(6);
+    await page.keyboard.press('Escape');
+    expect(await isOpen()).toBe(false);
+    expect(await opener.evaluate((el) => el === document.activeElement)).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 30_000);
 });
