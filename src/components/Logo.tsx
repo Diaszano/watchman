@@ -4,9 +4,9 @@ export const Logo = ({ size = 240 }: { size?: number }) => {
   const { t } = useI18n();
   return (
     <picture>
-      <source srcSet="/logo.webp" type="image/webp" />
+      <source srcSet={`${import.meta.env.BASE_URL}logo.webp`} type="image/webp" />
       <img
-        src="/logo.png"
+        src={`${import.meta.env.BASE_URL}logo.png`}
         alt={t('app.logoAlt')}
         width={size}
         height={Math.round((size * 926) / 1698)}
