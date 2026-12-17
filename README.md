@@ -101,7 +101,7 @@ bun run preview    # preview the production build
 bun run lint       # ESLint
 bun run format     # Prettier
 bun run format:check # verify Prettier formatting without modifying files
-bun run test       # Vitest
+bun run test       # bun test (lib/scripts) + Vitest (components)
 bun run test:watch # Vitest watch mode
 bun run test:commits # validate local commit messages
 bun run test:release # validate the release configuration
@@ -193,8 +193,8 @@ Protect `main` with pull requests and the `pr-checks` (branch name, pull request
 
 The render pipeline is intentionally **canvas-first and React-light**: React owns the shell (routing, settings UI, overlays, and background); a single `requestAnimationFrame` loop drives animation pixels.
 
-- `useAnimationLoop` reads settings via `zustand`'s `getState()` **each frame**, so tuning is instant without React re-renders. It handles DPR sizing, the FPS cap, tab-visibility pause, and coordinates anti burn-in drift across both canvas and background.
-- Each **animation is an independent module** exposing a factory `() => { draw(frame) }`. State lives in the closure and resets on switch. Adding one requires a module, a registry entry in `src/animations/index.ts`, and English/Portuguese names in `src/services/i18n.ts`; see the [animation contribution guide](CONTRIBUTING.md#adding-an-animation).
+- `useAnimationLoop` (an adapter over `src/scripts/animation-loop.ts`) reads settings via `zustand`'s `getState()` **each frame**, so tuning is instant without React re-renders. It handles DPR sizing, the FPS cap, tab-visibility pause, and coordinates anti burn-in drift across both canvas and background.
+- Each **animation is an independent module** exposing a factory `() => { draw(frame) }`. State lives in the closure and resets on switch. Adding one requires a module, a registry entry in `src/lib/animations/index.ts`, and English/Portuguese names in `src/lib/i18n.ts`; see the [animation contribution guide](CONTRIBUTING.md#adding-an-animation).
 - **Navigation** uses the browser's native hash routing, keeping the two-page flow dependency-free.
 - **Settings** are one strongly-typed store persisted to LocalStorage via `zustand/middleware`; uploaded images are stored separately in IndexedDB.
 
@@ -202,16 +202,15 @@ The render pipeline is intentionally **canvas-first and React-light**: React own
 
 ```text
 src/
- ├── animations/   # one module per mode + registry + playlist logic
  ├── components/   # reusable UI (Button, controls, SettingsPanel, canvas…)
- ├── hooks/        # animation loop, wake lock, fullscreen, keyboard, images, i18n
+ ├── hooks/        # thin React adapters over src/scripts
+ ├── lib/          # DOM-free logic: animations, i18n, settings rules, types, math, color
  ├── pages/        # HomePage, PlayerPage
- ├── services/     # i18n dictionary and browser image storage
- ├── stores/       # settingsStore (zustand + persist)
+ ├── scripts/      # browser code: animation loop, wake lock, fullscreen, shortcuts, image storage, settings store
+ ├── stores/       # settingsStore (React binding for the settings store)
  ├── styles/       # Tailwind entry
- ├── types/        # shared types (Settings, Animation, AnimationFrame)
- ├── utils/        # math and color helpers
  └── App.tsx
+tests/            # unit tests for src/lib and src/scripts (bun test)
 ```
 
 ---

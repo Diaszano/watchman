@@ -101,7 +101,7 @@ bun run preview      # abre uma prévia da versão de produção
 bun run lint         # executa o ESLint
 bun run format       # formata com Prettier
 bun run format:check # verifica a formatação sem modificar arquivos
-bun run test         # executa o Vitest
+bun run test         # bun test (lib/scripts) + Vitest (componentes)
 bun run test:watch   # executa o Vitest em modo de observação
 bun run test:commits # valida as mensagens dos commits locais
 bun run test:release # valida a configuração de release
@@ -174,8 +174,8 @@ Proteja `main` com pull requests e as verificações `pr-checks` (nome do branch
 
 O pipeline de renderização é intencionalmente baseado em canvas e usa pouco React: o React controla a estrutura da aplicação (navegação, configurações, sobreposições e fundo), enquanto um único loop de `requestAnimationFrame` desenha os pixels das animações.
 
-- O `useAnimationLoop` lê as configurações com `getState()` do Zustand a cada quadro. Assim, os ajustes aparecem imediatamente sem novas renderizações do React. O hook centraliza o dimensionamento por DPR, o limite de FPS, a pausa quando a aba fica oculta e coordena o deslocamento anti burn-in em conjunto entre canvas e fundo.
-- Cada **animação é um módulo independente** que expõe uma fábrica `() => { draw(frame) }`. O estado permanece no fechamento da função e é reiniciado ao trocar de animação. Para adicionar uma, crie um módulo, uma entrada no registro em `src/animations/index.ts` e nomes em inglês/português em `src/services/i18n.ts`; consulte o [guia de contribuição de animações](CONTRIBUTING.md#adding-an-animation).
+- O `useAnimationLoop` (adaptador sobre `src/scripts/animation-loop.ts`) lê as configurações com `getState()` do Zustand a cada quadro. Assim, os ajustes aparecem imediatamente sem novas renderizações do React. O hook centraliza o dimensionamento por DPR, o limite de FPS, a pausa quando a aba fica oculta e coordena o deslocamento anti burn-in em conjunto entre canvas e fundo.
+- Cada **animação é um módulo independente** que expõe uma fábrica `() => { draw(frame) }`. O estado permanece no fechamento da função e é reiniciado ao trocar de animação. Para adicionar uma, crie um módulo, uma entrada no registro em `src/lib/animations/index.ts` e nomes em inglês/português em `src/lib/i18n.ts`; consulte o [guia de contribuição de animações](CONTRIBUTING.md#adding-an-animation).
 - A **navegação** usa o hash nativo do navegador e mantém o fluxo de duas páginas sem dependências adicionais.
 - As **configurações** ficam em um único store fortemente tipado e persistido no LocalStorage por `zustand/middleware`; imagens enviadas são armazenadas separadamente no IndexedDB.
 
@@ -183,16 +183,15 @@ O pipeline de renderização é intencionalmente baseado em canvas e usa pouco R
 
 ```text
 src/
- ├── animations/   # um módulo por modo, registro e lógica da playlist
  ├── components/   # interface reutilizável: botões, controles, configurações etc.
- ├── hooks/        # animação, wake lock, tela cheia, teclado, imagens e i18n
+ ├── hooks/        # adaptadores React finos sobre src/scripts
+ ├── lib/          # lógica sem DOM: animações, i18n, regras de configurações, tipos, matemática e cores
  ├── pages/        # HomePage e PlayerPage
- ├── services/     # traduções e armazenamento de imagens no navegador
- ├── stores/       # settingsStore (Zustand + persistência)
+ ├── scripts/      # código de navegador: loop de animação, wake lock, tela cheia, atalhos, imagens e store de configurações
+ ├── stores/       # settingsStore (ligação do store de configurações ao React)
  ├── styles/       # entrada do Tailwind
- ├── types/        # tipos compartilhados
- ├── utils/        # utilitários matemáticos e de cores
  └── App.tsx
+tests/            # testes de unidade de src/lib e src/scripts (bun test)
 ```
 
 ---
