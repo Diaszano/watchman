@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/types';
+import type { Lang } from './types';
 
 // ponytail: hand-rolled dict beats pulling in i18next for ~30 strings.
 type Dict = Record<string, string>;
