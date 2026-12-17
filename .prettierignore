@@ -22,3 +22,5 @@ docs/superpowers/
 package-lock.json
 *.tsbuildinfo
 *.log
+# written by semantic-release on every release, in its own style
+CHANGELOG.md
