@@ -40,9 +40,9 @@ you get started.
 ## Coding Standards
 
 - **TypeScript** — strict mode, no `any` unless absolutely necessary
-- **Biome** — run `bun run lint` to check for issues
+- **ESLint** — run `bun run lint` to check for issues (`bun run lint:fix` fixes what it can)
 - **Prettier** — run `bun run format` to auto-format code
-- Configurations are in [biome.json](biome.json) and
+- Configurations are in [eslint.config.mjs](eslint.config.mjs) and
   [.prettierrc.json](.prettierrc.json)
 
 Please ensure both pass before submitting a PR. Use `format` to fix files and

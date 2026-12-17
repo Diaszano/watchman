@@ -71,7 +71,7 @@ O canvas acompanha a proporção de pixels do dispositivo, limitada a 2 para man
 
 ## Tecnologias
 
-TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Biome · Prettier · Docker · Nginx.
+TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Bun · ESLint · Prettier · Docker · Nginx.
 
 ---
 
@@ -98,7 +98,7 @@ bun run dev        # servidor de desenvolvimento Vite em http://localhost:5173
 ```bash
 bun run build        # verifica os tipos e gera a versão de produção em dist/
 bun run preview      # abre uma prévia da versão de produção
-bun run lint         # executa o linter Biome
+bun run lint         # executa o ESLint
 bun run format       # formata com Prettier
 bun run format:check # verifica a formatação sem modificar arquivos
 bun run test         # executa o Vitest

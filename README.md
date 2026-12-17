@@ -71,7 +71,7 @@ The canvas follows the display's device pixel ratio, capped at 2 for predictable
 
 ## Tech stack
 
-TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Biome · Prettier · Docker · Nginx.
+TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Bun · ESLint · Prettier · Docker · Nginx.
 
 ---
 
@@ -98,7 +98,7 @@ bun run dev        # Vite dev server (HMR) at http://localhost:5173
 ```bash
 bun run build      # type-check + production build to dist/
 bun run preview    # preview the production build
-bun run lint       # Biome linter
+bun run lint       # ESLint
 bun run format     # Prettier
 bun run format:check # verify Prettier formatting without modifying files
 bun run test       # Vitest
