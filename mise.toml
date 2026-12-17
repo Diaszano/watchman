@@ -1,0 +1,21 @@
+# The tasks call the scripts of package.json.
+[tools]
+node = "24.24.0" # package.json engines, .nvmrc and the Dockerfile image are on 24 too
+actionlint = "1.7.12"
+shellcheck = "0.12.0" # actionlint runs it on the workflow scripts
+
+[tasks.fmt-check]
+run = "npm run format:check"
+
+[tasks.lint]
+run = ["npm run lint", "actionlint"]
+
+[tasks.test]
+run = ["npm run audit:production", "npm test", "npm run test:release"]
+
+[tasks.build]
+run = "npm run build"
+
+# .github/workflows/ci.yml runs this same task.
+[tasks.ci]
+depends = ["fmt-check", "lint", "test", "build"]

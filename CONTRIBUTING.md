@@ -95,44 +95,42 @@ perf: reduce particle system memory allocations
 ## Branch Strategy
 
 1. **Fork** the repository
-2. Add the original repository as `upstream`, fetch its `dev` branch, and
+2. Add the original repository as `upstream`, fetch its `main` branch, and
    create a focused branch:
    ```bash
    git remote add upstream https://github.com/Diaszano/watchman.git
-   git fetch upstream dev
-   git switch -c feat/my-new-feature upstream/dev
+   git fetch upstream main
+   git switch -c feat/my-new-feature upstream/main
    ```
    `origin` points to your fork; `upstream` points to the original repository.
    If `upstream` already exists, check its URL with `git remote -v` and skip
    `git remote add` when it already points to the original repository.
 3. Make your changes and commit using Conventional Commits
 4. Push to your fork and **open a Pull Request** against the original
-   repository's `dev` branch:
+   repository's `main` branch:
    ```bash
    git push -u origin feat/my-new-feature
    ```
 
 To update an existing working branch, first commit or stash local changes,
-then fetch and merge the original repository's latest `dev`:
+then fetch and merge the original repository's latest `main`:
 
 ```bash
-git fetch upstream dev
-git merge upstream/dev
+git fetch upstream main
+git merge upstream/main
 ```
 
 Resolve any merge conflicts before continuing; this workflow does not require
 a force-push.
 
-The stable `main` branch only accepts promotion pull requests from `dev` (or
-`development`) in this repository; CI rejects promotion branches from forks.
+Branch names follow `<type>/<kebab-case-description>` (for example
+`feat/clock-mode`), using the Conventional Commits types plus `hotfix`; CI
+validates the branch name, the pull request title and every commit.
 
-> [!IMPORTANT]
-> When merging promotion PRs from `dev` into `main`, always select GitHub's
-> **Create a merge commit** option. Avoid squashing promotion PRs: squashing
-> condenses individual commit history into a single PR merge commit (e.g.,
-> `chore: merge dev into main`), causing semantic-release to miss the underlying
-> `feat` or `fix` commits and skip release generation. Ordinary feature PRs
-> targeting `dev` may continue using the repository's standard squash-merge policy.
+Every push to `main` runs semantic-release: when the commits include a `feat`,
+a `fix` or a breaking change, it commits the changelog and the version as
+`chore(release): X.Y.Z [skip ci]`, tags `vX.Y.Z`, publishes the GitHub Release
+and the container image. There is no release pull request.
 
 ## Pull Request Guidelines
 
@@ -152,7 +150,6 @@ Run the test suite:
 npm test              # Run tests once
 npm run test:watch    # Watch mode for development
 npm run test:release  # Validate semantic-release configuration
-npm run test:ci-security # Validate branch policy and required checks
 npm run audit:production # Audit runtime dependencies
 npm run build         # Type-check and build the production bundle
 ```

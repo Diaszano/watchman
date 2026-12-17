@@ -105,7 +105,6 @@ npm test             # executa o Vitest
 npm run test:watch   # executa o Vitest em modo de observação
 npm run test:commits # valida as mensagens dos commits locais
 npm run test:release # valida a configuração de release
-npm run test:ci-security # valida a política de branches e os checks obrigatórios
 npm run audit:production # verifica vulnerabilidades nas dependências de produção
 ```
 
@@ -153,15 +152,13 @@ A compilação de produção também atualiza pacotes Alpine com `apk upgrade`. 
 
 ### Publicação de imagens
 
-Cada push bem-sucedido para `main` publica imagens estáveis para `linux/amd64` e `linux/arm64` no GitHub Container Registry (`ghcr.io`) com a tag `latest`. Quando os commits geram um release semântico, as imagens também recebem as tags `X.Y.Z`, `X.Y` e `X`.
+Cada push para `main` cujos commits geram um release semântico publica imagens estáveis para `linux/amd64` e `linux/arm64` no GitHub Container Registry (`ghcr.io`) com as tags `latest`, `X.Y.Z`, `X.Y` e `X`.
 
-Pushes para `dev` publicam a tag móvel `dev` no GHCR. Commits que geram um release semântico também publicam uma tag exata de pré-release, como `X.Y.Z-dev.N`.
+Conventional Commits determina a próxima versão: `fix`, `perf` e `revert` geram uma correção; `feat` gera uma versão secundária; e uma mudança incompatível gera uma versão principal. O workflow de release grava o `CHANGELOG.md` e a versão em um commit `chore(release): X.Y.Z [skip ci]` direto na `main`, cria a tag Git e publica o GitHub Release automaticamente.
 
-Conventional Commits determina a próxima versão: `fix`, `perf` e `revert` geram uma correção; `feat` gera uma versão secundária; e uma mudança incompatível gera uma versão principal. O workflow cria a tag Git e publica o GitHub Release automaticamente.
+Mantenha as permissões padrão do GitHub Actions em somente leitura. O commit de release, a tag e o GitHub Release são criados com o token do GitHub App de release (variável `RELEASE_APP_ID` e secret `RELEASE_APP_PRIVATE_KEY`); o job da imagem solicita explicitamente escrita em conteúdo e pacotes para publicar as imagens no GHCR e anexar o SBOM.
 
-Mantenha as permissões padrão do GitHub Actions em somente leitura. O workflow de release solicita explicitamente escrita em conteúdo e pacotes para criar tags, GitHub Releases e imagens no GHCR.
-
-Proteja `main` e `dev` com pull requests e as verificações `Commit messages`, `Lint, test, and build` e `Pull request title`. O check agregado também exige análise das dependências de produção, revisão de dependências nos PRs, configuração de release e segurança do contêiner. Promoções para `main` devem partir de `dev` ou `development` deste mesmo repositório.
+Proteja `main` com pull requests e as verificações `pr-checks` (nome do branch, título do pull request e commits), `quality` (formatação, lint, análise das dependências de produção, testes, configuração de release e build), `Dependency Review` e `Container security`.
 
 ---
 
