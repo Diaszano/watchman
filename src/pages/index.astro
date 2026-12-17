@@ -1,13 +1,75 @@
 ---
+import AnimationGrid from '../components/AnimationGrid.astro';
+import Button from '../components/Button.astro';
+import DesktopHeader from '../components/DesktopHeader.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import SearchInput from '../components/SearchInput.astro';
+import SegmentedControl from '../components/SegmentedControl.astro';
 import Base from '../layouts/Base.astro';
+import { translate } from '../lib/i18n';
+const t = (key: string) => translate('en', key);
 ---
 
 <Base title="Watchman" description="Interactive browser screensaver to reduce OLED burn-in risk.">
-  <main>
-    <h1 data-i18n="app.title">Watchman</h1>
-  </main>
+  <div class="desktop-shell">
+    <DesktopHeader />
+
+    <main class="desktop-main">
+      <div class="home-content">
+        <section class="home-hero" aria-labelledby="home-title">
+          <div class="hero-copy">
+            <h1 id="home-title">
+              <span data-i18n="home.headline">{t('home.headline')}</span>{' '}
+              <span class="hero-accent" data-i18n="home.headlineAccent">
+                {t('home.headlineAccent')}
+              </span>
+            </h1>
+            <p class="hero-description" data-i18n="app.subtitle">
+              {t('app.subtitle')}
+            </p>
+            <Button variant="primary" size="lg" data-start>
+              <Icon name="play" />
+              <span data-i18n="home.start">{t('home.start')}</span>
+            </Button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <Logo size={160} />
+          </div>
+        </section>
+
+        <section class="animation-library" aria-labelledby="animation-title">
+          <div class="library-heading">
+            <div>
+              <h2 id="animation-title" data-i18n="home.choose">
+                {t('home.choose')}
+              </h2>
+              <p class="library-note" data-i18n="home.selectionHint">
+                {t('home.selectionHint')}
+              </p>
+            </div>
+            <div class="library-controls">
+              <SearchInput labelKey="home.search" clearLabelKey="home.clearSearch" />
+              <SegmentedControl
+                name="category"
+                labelKey="home.animation"
+                value="all"
+                options={[
+                  { value: 'all', labelKey: 'home.all' },
+                  { value: 'classic', labelKey: 'home.category.classic' },
+                  { value: 'effects', labelKey: 'home.category.effects' },
+                  { value: 'custom', labelKey: 'home.category.custom' },
+                ]}
+              />
+            </div>
+          </div>
+
+          <AnimationGrid />
+        </section>
+      </div>
+    </main>
+  </div>
   <script>
-    import { initPage } from '../scripts/page';
-    initPage();
+    import '../scripts/home';
   </script>
 </Base>

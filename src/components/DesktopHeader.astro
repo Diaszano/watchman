@@ -1,0 +1,43 @@
+---
+import { translate } from '../lib/i18n';
+import { withBase } from '../lib/url';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+const t = (key: string) => translate('en', key);
+---
+
+<header class="desktop-toolbar">
+  <a href={withBase('/')} class="brand">
+    <Logo size={24} />
+    <span class="brand-name">
+      watchman<span class="brand-dot">.</span>
+    </span>
+  </a>
+
+  <div class="toolbar-actions">
+    <Button
+      size="sm"
+      variant="ghost"
+      data-open="shortcuts"
+      title={t('shortcuts.title')}
+      aria-label={t('shortcuts.title')}
+      data-i18n-attr="title:shortcuts.title;aria-label:shortcuts.title"
+    >
+      <Icon name="help" />
+    </Button>
+    <Button
+      size="sm"
+      variant="secondary"
+      data-open="settings"
+      title={t('home.settings')}
+      aria-label={t('home.settings')}
+      data-i18n-attr="title:home.settings;aria-label:home.settings"
+    >
+      <Icon name="settings" />
+      <span class="btn-label" data-i18n="home.settings">
+        {t('home.settings')}
+      </span>
+    </Button>
+  </div>
+</header>

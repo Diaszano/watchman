@@ -68,15 +68,71 @@ describe.each(PAGES)('/%s', (path) => {
 });
 
 test('a saved theme and language apply before the scripts run', async () => {
-  const { page } = await open('');
+  const { page, errors } = await open('');
   await page.evaluate(() =>
     localStorage.setItem(
       'watchman-settings',
       JSON.stringify({ state: { theme: 'dark', lang: 'pt' }, version: 2 }),
     ),
   );
+  // Without the page's module scripts, only the inline head script can apply them
+  await page.route('**/_astro/*.js', (route) => route.abort());
+  errors.length = 0;
   await page.reload();
   expect(await page.locator('html').getAttribute('lang')).toBe('pt');
   expect(await page.locator('html').getAttribute('class')).toContain('dark');
+  expect(errors.filter((error) => /content security policy/i.test(error))).toEqual([]);
   await page.close();
 }, 30_000);
+
+describe('home', () => {
+  test('lists the twelve animations and filters them', async () => {
+    const { page, errors } = await open('');
+    const visible = () => page.locator('.animation-card:visible').count();
+    expect(await visible()).toBe(12);
+    await page.getByRole('searchbox').fill('clock');
+    expect(await visible()).toBe(1);
+    await page.getByRole('searchbox').fill('zzzz');
+    expect(await visible()).toBe(0);
+    await page.locator('[data-clear-search]').click();
+    expect(await visible()).toBe(12);
+    await page.locator('[data-segment="custom"]').click();
+    expect(await visible()).toBe(2);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 30_000);
+
+  test('choosing a card saves it and opens the player', async () => {
+    const { page } = await open('');
+    await page.locator('[data-animation-id="matrix"]').click();
+    await page.waitForURL(/\/play\/$/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('watchman-settings')!));
+    expect(saved.state.animationId).toBe('matrix');
+    expect(saved.version).toBe(2);
+    await page.close();
+  }, 30_000);
+
+  test('an old #/play link lands on the player', async () => {
+    const { page } = await open('#/play');
+    await page.waitForURL(/\/play\/$/);
+    await page.close();
+  }, 30_000);
+
+  test('settings saved by the React version are honoured', async () => {
+    const { page } = await open('');
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'watchman-settings',
+        JSON.stringify({ state: { animationId: 'neon', lang: 'pt', theme: 'dark' }, version: 2 }),
+      ),
+    );
+    await page.reload();
+    expect(await page.locator('[data-animation-id="neon"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(await page.getByRole('searchbox').getAttribute('placeholder')).toBe(
+      'Buscar animações...',
+    );
+    await page.close();
+  }, 30_000);
+});

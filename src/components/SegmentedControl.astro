@@ -1,0 +1,29 @@
+---
+import { translate } from '../lib/i18n';
+interface Props {
+  name: string;
+  labelKey: string;
+  options: { value: string; labelKey: string }[];
+  value: string;
+}
+const { name, labelKey, options, value } = Astro.props;
+---
+
+<fieldset
+  class="segmented"
+  data-segmented={name}
+  aria-label={translate('en', labelKey)}
+  data-i18n-attr={`aria-label:${labelKey}`}
+>
+  {options.map((option) => (
+    <button
+      type="button"
+      class="segment"
+      data-segment={option.value}
+      aria-pressed={String(option.value === value)}
+      tabindex={option.value === value ? 0 : -1}
+    >
+      <span data-i18n={option.labelKey}>{translate('en', option.labelKey)}</span>
+    </button>
+  ))}
+</fieldset>

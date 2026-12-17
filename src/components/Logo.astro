@@ -1,0 +1,21 @@
+---
+import { translate } from '../lib/i18n';
+import { withBase } from '../lib/url';
+interface Props {
+  size?: number;
+}
+const { size = 240 } = Astro.props;
+---
+
+<picture>
+  <source srcset={withBase('/logo.webp')} type="image/webp" />
+  <img
+    class="logo"
+    src={withBase('/logo.png')}
+    alt={translate('en', 'app.logoAlt')}
+    data-i18n-attr="alt:app.logoAlt"
+    width={size}
+    height={Math.round((size * 926) / 1698)}
+    decoding="async"
+  />
+</picture>
