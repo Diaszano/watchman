@@ -3,8 +3,7 @@
 ## Supported Versions
 
 Security fixes target the latest stable GitHub release and the `main` branch.
-Older releases and container tags do not receive backported fixes. The `dev`
-branch and prerelease images are for testing and may change without notice.
+Older releases and container tags do not receive backported fixes.
 
 ## Reporting a Vulnerability
 

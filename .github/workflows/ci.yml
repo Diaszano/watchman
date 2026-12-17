@@ -1,19 +1,52 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [main, dev]
   push:
-    branches: [main, dev]
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+# Job ids double as the check names a "main" ruleset requires (pr-checks, quality);
+# renaming them, or giving them a `name:`, changes the names the ruleset has to require
 jobs:
+  pr-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Validate branch name, PR title and commits
+        uses: Diaszano/workflows/actions/pr-checks@v2
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup project
+        uses: Diaszano/workflows/actions/setup@v2
+        with:
+          install: npm ci
+          cache-paths: ~/.npm
+          cache-key-files: package-lock.json
+
+      # The same task runs locally: fmt-check, lint, test and build of mise.toml
+      - name: Format, lint, test and build
+        run: mise run ci
+
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
@@ -27,147 +60,9 @@ jobs:
       - name: Dependency Review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
 
-  commitlint:
-    name: Commit messages
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Validate commit messages
-        env:
-          FROM_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          TO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: .github/scripts/validate-commits.sh "$FROM_SHA" "$TO_SHA"
-
-      - name: Validate PR target branch policy
-        if: github.event_name == 'pull_request' && github.base_ref == 'main'
-        env:
-          GITHUB_HEAD_REF: ${{ github.head_ref }}
-          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-        run: |
-          if [[ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]] || \
-             [[ "$GITHUB_HEAD_REF" != "dev" && "$GITHUB_HEAD_REF" != "development" ]]; then
-            echo "::error::Only pull requests coming from this repository's 'dev' (or 'development') branch are allowed to be merged into 'main'."
-            exit 1
-          fi
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Lint
-        run: npm run lint
-
-  format:
-    name: Format
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Check formatting
-        run: npm run format:check
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Audit production dependencies
-        run: npm run audit:production
-      - name: Test
-        run: npm test
-      - name: Test CI branch policy security
-        run: npm run test:ci-security
-
-  test-release:
-    name: Test release configuration
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Test release configuration
-        run: npm run test:release
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: npm run build
-
   container:
     name: Container security
-    needs: [format, lint, test, test-release, build]
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -178,10 +73,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup project
+        uses: Diaszano/workflows/actions/setup@v2
         with:
-          node-version: 24
+          tools: node
 
       - name: Verify container configuration
         run: node scripts/test-container-config.mjs
@@ -213,41 +108,3 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
-
-  lint-test-build:
-    name: Lint, test, and build
-    if: always()
-    needs: [commitlint, format, lint, test, test-release, build, container, dependency-review]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Aggregate required status check
-        env:
-          REQUIRED_RESULTS: >-
-            ${{ needs.commitlint.result }} ${{ needs.format.result }}
-            ${{ needs.lint.result }} ${{ needs.test.result }}
-            ${{ needs.test-release.result }} ${{ needs.build.result }}
-            ${{ needs.container.result }}
-          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          for result in $REQUIRED_RESULTS; do
-            if [[ "$result" != "success" ]]; then
-              echo "::error::A required quality or security check did not pass."
-              exit 1
-            fi
-          done
-          if [[ "$EVENT_NAME" == "pull_request" && "$DEPENDENCY_REVIEW_RESULT" != "success" ]]; then
-            echo "::error::Dependency review did not pass."
-            exit 1
-          fi
-          echo "All required quality and security checks passed."
-
-  release:
-    name: Release and publish
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    needs: [commitlint, format, lint, test, test-release, build, container]
-    permissions:
-      contents: write
-      packages: write
-    uses: ./.github/workflows/release.yml

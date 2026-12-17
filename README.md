@@ -105,7 +105,6 @@ npm test           # Vitest
 npm run test:watch # Vitest watch mode
 npm run test:commits # validate local commit messages
 npm run test:release # validate the release configuration
-npm run test:ci-security # validate branch policy and required checks
 npm run audit:production # audit runtime dependencies
 ```
 
@@ -172,15 +171,13 @@ time, so pinning the base image digest does not guarantee identical results.
 
 ### Container image publication
 
-Every successful push to `main` publishes stable multi-architecture images for `linux/amd64` and `linux/arm64` to GitHub Container Registry (`ghcr.io`) with the `latest` tag. When the commits produce a semantic release, the images also receive `X.Y.Z`, `X.Y`, and `X` tags.
+Every push to `main` whose commits produce a semantic release publishes stable multi-architecture images for `linux/amd64` and `linux/arm64` to GitHub Container Registry (`ghcr.io`) with the `latest`, `X.Y.Z`, `X.Y`, and `X` tags.
 
-Pushes to `dev` publish the moving `dev` tag to GHCR. Commits that qualify for a semantic release also publish an exact prerelease tag such as `X.Y.Z-dev.N`.
+Conventional Commits determine the next version: `fix`, `perf`, and `revert` create a patch; `feat` creates a minor; and a breaking change creates a major. The release workflow commits `CHANGELOG.md` and the version as `chore(release): X.Y.Z [skip ci]` straight to `main`, creates the Git tag and publishes the GitHub Release automatically.
 
-Conventional Commits determine the next version: `fix`, `perf`, and `revert` create a patch; `feat` creates a minor; and a breaking change creates a major. The release workflow creates the Git tag and publishes the GitHub Release automatically.
+Keep the default GitHub Actions permissions read-only. The release commit, tag and GitHub Release are created with the token of the release GitHub App (`RELEASE_APP_ID` variable and `RELEASE_APP_PRIVATE_KEY` secret); the image job explicitly requests contents and packages write access to publish GHCR images and attach the SBOM.
 
-Keep the default GitHub Actions permissions read-only. The release workflow explicitly requests contents and packages write access to create tags, GitHub Releases, and GHCR images.
-
-Protect `main` and `dev` with pull requests and the `Commit messages`, `Lint, test, and build`, and `Pull request title` checks. The aggregate check also requires the production dependency audit, dependency review on PRs, release configuration, and container security. Promotions to `main` must originate from this repository’s `dev` or `development` branch.
+Protect `main` with pull requests and the `pr-checks` (branch name, pull request title and commits), `quality` (formatting, lint, production dependency audit, tests, release configuration and build), `Dependency Review`, and `Container security` checks.
 
 ---
 
