@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { imageStorage } from '@/services/imageStorage';
+import { imageStorage } from '@/scripts/image-storage';
 import { defaultSettings, useSettings } from '@/stores/settingsStore';
 import { SettingsPanel } from './SettingsPanel';
 

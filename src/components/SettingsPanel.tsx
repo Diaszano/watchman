@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useSettings } from '@/stores/settingsStore';
 import { useI18n } from '@/hooks/useI18n';
 import { animations, getAnimation } from '@/lib/animations';
-import { imageStorage } from '@/services/imageStorage';
+import { imageStorage } from '@/scripts/image-storage';
 import type { PerModeControl } from '@/lib/types';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
