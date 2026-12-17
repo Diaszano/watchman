@@ -52,13 +52,14 @@ describe('settings store', () => {
     expect(state.backgroundImageId).toBeNull();
   });
 
-  test('clears persisted settings with the storage entry removed', () => {
+  test('clears persisted settings through the store', () => {
     const storage = memoryStorage();
     const store = createSettingsStore(storage);
     store.getState().set('speed', 2);
     expect(storage.getItem('watchman-settings')).not.toBeNull();
-    storage.removeItem('watchman-settings');
+    (store as unknown as { persist: { clearStorage(): void } }).persist.clearStorage();
     expect(storage.getItem('watchman-settings')).toBeNull();
+    expect(createSettingsStore(storage).getState().speed).toBe(defaultSettings.speed);
   });
 
   test('creates a fresh default playlist on reset', () => {
