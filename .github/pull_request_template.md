@@ -18,10 +18,10 @@
 - [ ] Code follows the project's style guidelines
 - [ ] Self-review performed
 - [ ] Tests added/updated for changes
-- [ ] `npm run format:check` passes
-- [ ] `npm run lint` passes
-- [ ] `npm test` passes
-- [ ] `npm run build` passes
+- [ ] `bun run format:check` passes
+- [ ] `bun run lint` passes
+- [ ] `bun run test` passes
+- [ ] `bun run build` passes
 - [ ] CI security and release configuration checks pass
 - [ ] Documentation updated (if applicable)
 
