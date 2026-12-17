@@ -1,3 +1,9 @@
+## [1.7.3](https://github.com/Diaszano/watchman/compare/v1.7.2...v1.7.3) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** bump fast-uri from 3.1.8 to 3.1.9 ([#101](https://github.com/Diaszano/watchman/issues/101)) ([a54bfcf](https://github.com/Diaszano/watchman/commit/a54bfcfd63998a73a39a1154223a042cdf3f1432))
+
 ## [1.7.2](https://github.com/Diaszano/watchman/compare/v1.7.1...v1.7.2) (2026-12-17)
 
 ### Bug Fixes
