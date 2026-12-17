@@ -151,3 +151,91 @@ describe('home', () => {
     await page.close();
   }, 30_000);
 });
+
+describe('settings', () => {
+  async function openSettings(path = '') {
+    const opened = await open(path);
+    await opened.page.locator('[data-open="settings"]').click();
+    return opened;
+  }
+  // Nothing is stored until the first change
+  const saved = (page: Page) =>
+    page.evaluate(
+      () => JSON.parse(localStorage.getItem('watchman-settings') ?? '{"state":{}}').state,
+    );
+
+  test('tabs follow the arrow keys and show one panel at a time', async () => {
+    const { page } = await openSettings();
+    await page.locator('[data-tab="animation"]').focus();
+    await page.keyboard.press('ArrowRight');
+    expect(await page.locator('[data-tab="oled"]').getAttribute('aria-selected')).toBe('true');
+    expect(await page.locator('[role="tabpanel"]:visible').count()).toBe(1);
+    await page.keyboard.press('End');
+    expect(await page.locator('[data-tab="general"]').getAttribute('aria-selected')).toBe('true');
+    await page.close();
+  }, 30_000);
+
+  test('a changed setting survives a reload', async () => {
+    const { page } = await openSettings();
+    await page.locator('[data-setting="speed"]').fill('2');
+    expect((await saved(page)).speed).toBe(2);
+    await page.reload();
+    await page.locator('[data-open="settings"]').click();
+    expect(await page.locator('[data-setting="speed"]').inputValue()).toBe('2');
+    await page.close();
+  }, 30_000);
+
+  test('language and theme change the page at once', async () => {
+    const { page } = await openSettings();
+    await page.locator('[data-tab="general"]').click();
+    await page.locator('[data-setting="lang"]').selectOption('pt');
+    expect(await page.locator('html').getAttribute('lang')).toBe('pt');
+    expect(await page.locator('#settings-panel-title').textContent()).toBe('Configurações');
+    await page.locator('[data-setting="theme"]').selectOption('dark');
+    expect(await page.locator('html').getAttribute('class')).toContain('dark');
+    await page.close();
+  }, 30_000);
+
+  test('only the controls of the chosen animation are shown', async () => {
+    const { page } = await open('');
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'watchman-settings',
+        JSON.stringify({ state: { animationId: 'solid' }, version: 2 }),
+      ),
+    );
+    await page.reload();
+    await page.locator('[data-open="settings"]').click();
+    const shown = await page
+      .locator('[data-tabpanel="animation"] [data-control]:visible')
+      .evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.control).sort());
+    expect(shown).toEqual(['brightness', 'color']);
+    expect(await page.locator('[data-when-animation="solid"]').isVisible()).toBe(true);
+    await page.close();
+  }, 30_000);
+
+  test('an invalid upload shows the error and keeps the dialog usable', async () => {
+    const { page, errors } = await openSettings();
+    await page.locator('[data-tab="oled"]').click();
+    await page.locator('[data-image="backgroundImageId"]').setInputFiles({
+      name: 'notes.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('not an image'),
+    });
+    await page.locator('[data-upload-error]').waitFor({ state: 'visible' });
+    expect((await saved(page)).backgroundImageId ?? null).toBeNull();
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 30_000);
+
+  test('reset restores the defaults', async () => {
+    const { page } = await openSettings();
+    await page.locator('[data-setting="speed"]').fill('3');
+    await page.locator('[data-tab="general"]').click();
+    await page.locator('[data-action="reset"]').click();
+    await page.waitForFunction(
+      () => JSON.parse(localStorage.getItem('watchman-settings')!).state.speed === 1,
+    );
+    await page.close();
+  }, 30_000);
+});

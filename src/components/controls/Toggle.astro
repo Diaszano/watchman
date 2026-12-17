@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { translate } from '../../lib/i18n';
+interface Props extends HTMLAttributes<'label'> {
+  labelKey: string;
+  setting: string;
+}
+const { labelKey, setting, ...rest } = Astro.props;
+const label = translate('en', labelKey);
+---
+
+<label class="setting-row" {...rest}>
+  <span class="setting-label" data-i18n={labelKey}>
+    {label}
+  </span>
+  <input
+    type="checkbox"
+    class="setting-switch"
+    aria-label={label}
+    data-i18n-attr={`aria-label:${labelKey}`}
+    data-setting={setting}
+  />
+</label>

@@ -4,6 +4,7 @@ import { nextIndex } from '../lib/roving';
 import { withBase } from '../lib/url';
 import { bindDialog } from './dialog';
 import { initPage } from './page';
+import { initSettingsPanel } from './settings-panel';
 import { settings } from './settings-store';
 
 // Links from the React version used hash routes
@@ -13,6 +14,10 @@ initPage();
 
 const shortcuts = bindDialog(document.querySelector<HTMLDialogElement>('#shortcuts-dialog')!);
 document.querySelector('[data-open="shortcuts"]')!.addEventListener('click', shortcuts.open);
+const settingsPanel = initSettingsPanel(
+  document.querySelector<HTMLDialogElement>('#settings-panel')!,
+);
+document.querySelector('[data-open="settings"]')!.addEventListener('click', settingsPanel.open);
 
 const play = () => location.assign(withBase('/play/'));
 const search = document.querySelector<HTMLInputElement>('[data-search]')!;

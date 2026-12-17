@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { translate } from '../../lib/i18n';
+interface Props extends HTMLAttributes<'label'> {
+  labelKey: string;
+  /** A Settings key, or the position in customColorPalette. */
+  setting?: string;
+  stop?: number;
+}
+const { labelKey, setting, stop, ...rest } = Astro.props;
+const label = translate('en', labelKey);
+---
+
+<label class="setting-row" {...rest}>
+  <span class="setting-label" data-i18n={labelKey}>
+    {label}
+  </span>
+  <span class="setting-color">
+    <span class="setting-color-code" aria-hidden="true" data-display></span>
+    <input
+      type="color"
+      class="setting-swatch"
+      aria-label={label}
+      data-i18n-attr={`aria-label:${labelKey}`}
+      data-setting={setting}
+      data-palette-stop={stop}
+    />
+  </span>
+</label>
