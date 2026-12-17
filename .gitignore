@@ -47,6 +47,7 @@ bun-debug.log*
 Thumbs.db
 
 # Local agent tooling
+.impeccable/hook.cache.json
 .claude/
 .codex/
 .agents/
