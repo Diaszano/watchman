@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useSettings } from '@/stores/settingsStore';
 import { getAnimation, getNextInPlaylist } from '@/animations';
-import type { Animation, Settings } from '@/types';
+import type { Animation, Settings } from '@/lib/types';
 
 interface Options {
   canvasRef: RefObject<HTMLCanvasElement | null>;

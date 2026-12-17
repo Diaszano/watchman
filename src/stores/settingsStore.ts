@@ -7,8 +7,8 @@ import type {
   PlaylistMode,
   Settings,
   Theme,
-} from '@/types';
-import { detectLanguage } from '@/services/i18n';
+} from '@/lib/types';
+import { detectLanguage } from '@/lib/i18n';
 import * as animationsModule from '@/animations';
 import { COLOR_PALETTES, DEFAULT_COLOR_PALETTE } from '@/animations/colorPalettes';
 

@@ -1,6 +1,6 @@
-import type { Animation, AnimationFrame } from '@/types';
-import { hueShift } from '@/utils/color';
-import { rand } from '@/utils/math';
+import type { Animation, AnimationFrame } from '@/lib/types';
+import { hueShift } from '@/lib/color';
+import { rand } from '@/lib/math';
 
 interface Node {
   x: number;

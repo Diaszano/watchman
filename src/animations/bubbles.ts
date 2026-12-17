@@ -1,6 +1,6 @@
-import type { Animation, AnimationFrame } from '@/types';
-import { rgba } from '@/utils/color';
-import { rand } from '@/utils/math';
+import type { Animation, AnimationFrame } from '@/lib/types';
+import { rgba } from '@/lib/color';
+import { rand } from '@/lib/math';
 
 interface B {
   x: number;

@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import type { Lang } from '@/types';
-import { detectLanguage, translate } from './i18n';
+import { describe, expect, test } from 'bun:test';
+import { browserLanguages, detectLanguage, translate } from '../src/lib/i18n';
+import type { Lang } from '../src/lib/types';
 
 describe('i18n', () => {
-  it.each([
+  test.each([
     [['pt-BR', 'en-US'], 'pt'],
     [['pt-PT'], 'pt'],
     [['en-GB', 'pt-BR'], 'en'],
@@ -36,15 +36,15 @@ describe('i18n', () => {
     ['pt', 'image.dimensions', 'As dimensões da imagem excedem o limite de 8192px ou 16.7MP.'],
   ];
 
-  it.each(newKeys)('translates %s %s to %s', (lang, key, expected) => {
+  test.each(newKeys)('translates %s %s to %s', (lang, key, expected) => {
     expect(translate(lang, key)).toBe(expected);
   });
 
-  it.each(['en', 'pt'] as const)('falls back to the key when missing in %s', (lang) => {
+  test.each(['en', 'pt'] as const)('falls back to the key when missing in %s', (lang) => {
     expect(translate(lang, 'settings.doesNotExist')).toBe('settings.doesNotExist');
   });
 
-  it('provides accessible labels for player controls in en and pt', () => {
+  test('provides accessible labels for player controls in en and pt', () => {
     const keys = [
       'player.play',
       'player.pause',
@@ -60,7 +60,7 @@ describe('i18n', () => {
     }
   });
 
-  it('translates settings tabs and OLED help in both languages', () => {
+  test('translates settings tabs and OLED help in both languages', () => {
     for (const key of [
       'settings.tab.animation',
       'settings.tab.oled',
@@ -73,5 +73,20 @@ describe('i18n', () => {
       expect(translate('en', key)).not.toBe(key);
       expect(translate('pt', key)).not.toBe(key);
     }
+  });
+
+  test('browserLanguages survives a runtime without navigator.languages', () => {
+    expect(browserLanguages(undefined)).toEqual([]);
+    expect(browserLanguages({})).toEqual([]);
+    expect(browserLanguages({ language: 'pt-BR' })).toEqual(['pt-BR']);
+    expect(browserLanguages({ languages: ['en-US', 'pt-BR'], language: 'pt-BR' })).toEqual([
+      'en-US',
+      'pt-BR',
+    ]);
+  });
+
+  test('detectLanguage falls back to English', () => {
+    expect(detectLanguage([])).toBe('en');
+    expect(detectLanguage(['fr-FR'])).toBe('en');
   });
 });

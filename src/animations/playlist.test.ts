@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getNextInPlaylist } from './index';
 import { defaultSettings } from '@/stores/settingsStore';
-import type { Settings } from '@/types';
+import type { Settings } from '@/lib/types';
 
 const base = (over: Partial<Settings>): Settings => ({ ...defaultSettings, ...over });
 

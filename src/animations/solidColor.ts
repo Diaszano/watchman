@@ -1,4 +1,4 @@
-import type { Animation } from '@/types';
+import type { Animation } from '@/lib/types';
 
 export const createSolidColor = (): Animation => ({
   draw({ ctx, width, height, settings }) {

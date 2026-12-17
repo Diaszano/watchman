@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useSettings } from '@/stores/settingsStore';
-import { translate } from '@/services/i18n';
+import { translate } from '@/lib/i18n';
 
 export const useI18n = () => {
   const lang = useSettings((s) => s.lang);

@@ -1,5 +1,5 @@
-import type { Animation, AnimationFrame } from '@/types';
-import { rand } from '@/utils/math';
+import type { Animation, AnimationFrame } from '@/lib/types';
+import { rand } from '@/lib/math';
 
 interface Star {
   x: number;

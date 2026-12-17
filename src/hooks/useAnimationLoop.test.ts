@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AnimationFrame } from '@/types';
+import type { AnimationFrame } from '@/lib/types';
 
 const { draw, getAnimation } = vi.hoisted(() => ({
   draw: vi.fn<(frame: AnimationFrame) => void>(),

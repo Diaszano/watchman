@@ -1,6 +1,6 @@
-import type { Animation, AnimationFrame } from '@/types';
-import { randomColor } from '@/utils/color';
-import { rand } from '@/utils/math';
+import type { Animation, AnimationFrame } from '@/lib/types';
+import { randomColor } from '@/lib/color';
+import { rand } from '@/lib/math';
 
 export const createDvd = (): Animation => {
   let initialized = false;

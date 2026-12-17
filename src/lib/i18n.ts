@@ -1,4 +1,4 @@
-import type { Lang } from '@/types';
+import type { Lang } from '@/lib/types';
 
 // ponytail: hand-rolled dict beats pulling in i18next for ~30 strings.
 type Dict = Record<string, string>;
@@ -249,11 +249,14 @@ const dicts: Record<Lang, Dict> = { en, pt };
 
 export const translate = (lang: Lang, key: string): string => dicts[lang][key] ?? key;
 
-export const detectLanguage = (
-  languages: readonly string[] = navigator.languages.length
-    ? navigator.languages
-    : [navigator.language],
-): Lang => {
+export const browserLanguages = (
+  nav: { languages?: readonly string[]; language?: string } | undefined = globalThis.navigator,
+): readonly string[] => {
+  if (nav?.languages?.length) return nav.languages;
+  return nav?.language ? [nav.language] : [];
+};
+
+export const detectLanguage = (languages: readonly string[] = browserLanguages()): Lang => {
   for (const language of languages) {
     const base = language.toLowerCase().split('-')[0];
     if (base === 'pt' || base === 'en') return base;

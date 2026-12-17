@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '@/stores/settingsStore';
-import type { AnimationFrame } from '@/types';
+import type { AnimationFrame } from '@/lib/types';
 import { createCustomLogo } from './customLogo';
 
 const frame = (customImageUrl: string | null): AnimationFrame =>

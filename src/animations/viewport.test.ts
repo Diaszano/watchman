@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '@/stores/settingsStore';
-import type { AnimationFrame, Settings } from '@/types';
+import type { AnimationFrame, Settings } from '@/lib/types';
 import { createClock } from './clock';
 import { createCustomLogo } from './customLogo';
 import { createCustomText } from './customText';
