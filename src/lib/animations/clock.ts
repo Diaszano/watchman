@@ -1,4 +1,4 @@
-import type { Animation, AnimationFrame } from '@/lib/types';
+import type { Animation, AnimationFrame } from '../types';
 
 const localeFor = (lang: 'en' | 'pt'): string => (lang === 'pt' ? 'pt-BR' : 'en-GB');
 

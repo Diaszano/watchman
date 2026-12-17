@@ -1,14 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '@/stores/settingsStore';
-import type { AnimationFrame } from '@/lib/types';
-import { createCustomLogo } from './customLogo';
+import './helpers/dom';
+import { afterEach, describe, expect, test, mock } from 'bun:test';
+import { restoreImage, stubImage } from './helpers/image';
+import { defaultSettings } from '../src/stores/settingsStore';
+import type { AnimationFrame } from '../src/lib/types';
+import { createCustomLogo } from '../src/lib/animations/customLogo';
 
 const frame = (customImageUrl: string | null): AnimationFrame =>
   ({
     ctx: {
-      fillText: vi.fn(),
-      drawImage: vi.fn(),
-      measureText: vi.fn(() => ({ width: 100 })),
+      fillText: mock(),
+      drawImage: mock(),
+      measureText: mock(() => ({ width: 100 })),
     },
     width: 800,
     height: 600,
@@ -18,12 +20,13 @@ const frame = (customImageUrl: string | null): AnimationFrame =>
     customImageUrl,
   }) as unknown as AnimationFrame;
 
+afterEach(restoreImage);
+
 describe('custom logo animation', () => {
-  it('creates an Image only when the resolved URL changes', () => {
+  test('creates an Image only when the resolved URL changes', () => {
     const images: Array<{ src: string }> = [];
-    vi.stubGlobal(
-      'Image',
-      vi.fn(function mockImage() {
+    stubImage(
+      mock(function mockImage() {
         const image = { src: '', complete: false, naturalWidth: 0 };
         images.push(image);
         return image;
@@ -38,7 +41,7 @@ describe('custom logo animation', () => {
     expect(images.map((image) => image.src)).toEqual(['blob:first', 'blob:second']);
   });
 
-  it('retains the textual fallback when there is no resolved image', () => {
+  test('retains the textual fallback when there is no resolved image', () => {
     const currentFrame = frame(null);
 
     createCustomLogo().draw(currentFrame);
@@ -46,19 +49,18 @@ describe('custom logo animation', () => {
     expect(currentFrame.ctx.fillText).toHaveBeenCalledWith('Upload a logo in Settings', 400, 300);
   });
 
-  it('does not modify globalAlpha when drawing the logo with custom opacity', () => {
+  test('does not modify globalAlpha when drawing the logo with custom opacity', () => {
     const recordedAlphas: number[] = [];
     const ctx = {
-      fillText: vi.fn(),
-      drawImage: vi.fn(() => {
+      fillText: mock(),
+      drawImage: mock(() => {
         recordedAlphas.push(ctx.globalAlpha);
       }),
       globalAlpha: 1,
     };
     const image = { src: 'blob:test', complete: true, naturalWidth: 100, naturalHeight: 100 };
-    vi.stubGlobal(
-      'Image',
-      vi.fn(function mockImage() {
+    stubImage(
+      mock(function mockImage() {
         return image;
       }),
     );

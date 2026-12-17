@@ -1,14 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '@/stores/settingsStore';
-import type { AnimationFrame, Settings } from '@/lib/types';
-import { createBubbles } from './bubbles';
-import { createClock } from './clock';
-import { createCustomText } from './customText';
-import { createMatrix } from './matrix';
-import { createNeon } from './neon';
-import { createParticles } from './particles';
-import { createShapes } from './shapes';
-import { createStarfield } from './starfield';
+import './helpers/dom';
+import { afterEach, beforeEach, describe, expect, test, mock, spyOn } from 'bun:test';
+import { defaultSettings } from '../src/stores/settingsStore';
+import type { AnimationFrame, Settings } from '../src/lib/types';
+import { createBubbles } from '../src/lib/animations/bubbles';
+import { createClock } from '../src/lib/animations/clock';
+import { createCustomText } from '../src/lib/animations/customText';
+import { createMatrix } from '../src/lib/animations/matrix';
+import { createNeon } from '../src/lib/animations/neon';
+import { createParticles } from '../src/lib/animations/particles';
+import { createShapes } from '../src/lib/animations/shapes';
+import { createStarfield } from '../src/lib/animations/starfield';
 
 type RecordedContext = CanvasRenderingContext2D & {
   arcs: unknown[][];
@@ -35,7 +36,7 @@ const context = (): RecordedContext => {
     strokes: 0,
     fillStyle: '',
     globalAlpha: 1,
-    beginPath: vi.fn(),
+    beginPath: mock(),
     arc(...args: unknown[]) {
       this.arcs.push(args);
     },
@@ -51,18 +52,18 @@ const context = (): RecordedContext => {
     lineTo(...args: unknown[]) {
       this.lineTos.push(args);
     },
-    rect: vi.fn(),
-    closePath: vi.fn(),
-    save: vi.fn(),
-    restore: vi.fn(),
+    rect: mock(),
+    closePath: mock(),
+    save: mock(),
+    restore: mock(),
     translate(...args: unknown[]) {
       this.translates.push(args);
     },
-    rotate: vi.fn(),
+    rotate: mock(),
     stroke() {
       this.strokes += 1;
     },
-    measureText: vi.fn(() => ({ width: 120 })),
+    measureText: mock(() => ({ width: 120 })),
     set shadowBlur(value: number) {
       this.shadowBlurs.push(value);
     },
@@ -88,11 +89,13 @@ const frame = (
 });
 
 describe('animation rendering cost', () => {
+  afterEach(() => mock.restore());
+
   beforeEach(() => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    spyOn(Math, 'random').mockReturnValue(0.5);
   });
 
-  it('batches particles into one fill', () => {
+  test('batches particles into one fill', () => {
     const ctx = context();
 
     createParticles().draw(frame(ctx, { count: 100 }));
@@ -102,7 +105,7 @@ describe('animation rendering cost', () => {
     expect(ctx.fills).toBe(1);
   });
 
-  it('batches visible stars into one fill', () => {
+  test('batches visible stars into one fill', () => {
     const ctx = context();
 
     createStarfield().draw(frame(ctx, { count: 100, speed: 0 }));
@@ -112,7 +115,7 @@ describe('animation rendering cost', () => {
     expect(ctx.fills).toBe(1);
   });
 
-  it('applies neon glow shadow blur', () => {
+  test('applies neon glow shadow blur', () => {
     const ctx = context();
 
     createNeon().draw(frame(ctx, { count: 100 }));
@@ -120,7 +123,7 @@ describe('animation rendering cost', () => {
     expect(ctx.shadowBlurs.filter((blur) => blur > 0)).toEqual([24]);
   });
 
-  it('covers the matrix viewport across all columns with font spacing', () => {
+  test('covers the matrix viewport across all columns with font spacing', () => {
     const ctx = context();
     const matrix = createMatrix();
     const settings = { size: 40, speed: 1 };
@@ -135,7 +138,7 @@ describe('animation rendering cost', () => {
     expect(xs).toContain(20);
   });
 
-  it('applies count to shapes while preserving the six-shape minimum', () => {
+  test('applies count to shapes while preserving the six-shape minimum', () => {
     const fullCtx = context();
     const minimumCtx = context();
 
@@ -146,13 +149,11 @@ describe('animation rendering cost', () => {
     expect(minimumCtx.strokes).toBe(6);
   });
 
-  it('creates the clock time formatter once per animation', () => {
-    const formatter = { format: vi.fn(() => '12:34:56') };
-    const dateTimeFormatSpy = vi
-      .spyOn(Intl, 'DateTimeFormat')
-      .mockImplementation(function mockDateTimeFormat() {
-        return formatter as unknown as Intl.DateTimeFormat;
-      });
+  test('creates the clock time formatter once per animation', () => {
+    const formatter = { format: mock(() => '12:34:56') };
+    const dateTimeFormatSpy = spyOn(Intl, 'DateTimeFormat').mockImplementation(
+      (() => formatter) as unknown as typeof Intl.DateTimeFormat,
+    );
 
     const clock = createClock();
     const ctx = context();
@@ -170,7 +171,7 @@ describe('animation rendering cost', () => {
     dateTimeFormatSpy.mockRestore();
   });
 
-  it('scales bubble sizes proportionally with settings.size without replacing objects or multiplying opacity', () => {
+  test('scales bubble sizes proportionally with settings.size without replacing objects or multiplying opacity', () => {
     const ctx = context();
     const bubbles = createBubbles();
 
@@ -198,7 +199,7 @@ describe('animation rendering cost', () => {
     expect(ctx.fillStyle).toBe(firstFillStyle);
   });
 
-  it('scales shape sizes proportionally with settings.size without replacing objects', () => {
+  test('scales shape sizes proportionally with settings.size without replacing objects', () => {
     const ctx = context();
     const shapes = createShapes();
 
@@ -224,7 +225,7 @@ describe('animation rendering cost', () => {
     }
   });
 
-  it('does not multiply settings.opacity onto globalAlpha in customText', () => {
+  test('does not multiply settings.opacity onto globalAlpha in customText', () => {
     const ctx = context();
     const text = createCustomText();
     text.draw(frame(ctx, { opacity: 0.5 }));

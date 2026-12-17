@@ -1,6 +1,6 @@
-import type { Animation, AnimationFrame } from '@/lib/types';
-import { translate } from '@/lib/i18n';
-import { rand } from '@/lib/math';
+import type { Animation, AnimationFrame } from '../types';
+import { translate } from '../i18n';
+import { rand } from '../math';
 
 export const createCustomLogo = (): Animation => {
   let img: HTMLImageElement | null = null;

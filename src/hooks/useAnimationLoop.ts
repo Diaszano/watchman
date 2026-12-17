@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useSettings } from '@/stores/settingsStore';
-import { getAnimation, getNextInPlaylist } from '@/animations';
+import { getAnimation, getNextInPlaylist } from '@/lib/animations';
 import type { Animation, Settings } from '@/lib/types';
 
 interface Options {

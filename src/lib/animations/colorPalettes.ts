@@ -1,4 +1,4 @@
-import type { ColorPaletteId, ColorPaletteStops } from '@/lib/types';
+import type { ColorPaletteId, ColorPaletteStops } from '../types';
 
 export const DEFAULT_COLOR_PALETTE: ColorPaletteStops = [
   '#7AA2F7',

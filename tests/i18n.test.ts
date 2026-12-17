@@ -76,7 +76,7 @@ describe('i18n', () => {
   });
 
   test('browserLanguages survives a runtime without navigator.languages', () => {
-    expect(browserLanguages(undefined)).toEqual([]);
+    expect(browserLanguages(null as never)).toEqual([]);
     expect(browserLanguages({})).toEqual([]);
     expect(browserLanguages({ language: 'pt-BR' })).toEqual(['pt-BR']);
     expect(browserLanguages({ languages: ['en-US', 'pt-BR'], language: 'pt-BR' })).toEqual([

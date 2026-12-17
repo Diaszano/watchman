@@ -1,6 +1,6 @@
-import type { Animation, AnimationFrame } from '@/lib/types';
-import { randomColor } from '@/lib/color';
-import { pick, rand } from '@/lib/math';
+import type { Animation, AnimationFrame } from '../types';
+import { randomColor } from '../color';
+import { pick, rand } from '../math';
 
 type Kind = 'square' | 'circle' | 'triangle' | 'hexagon';
 const KINDS: Kind[] = ['square', 'circle', 'triangle', 'hexagon'];

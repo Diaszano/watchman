@@ -1,4 +1,4 @@
-import type { AnimationMeta, Settings } from '@/lib/types';
+import type { AnimationMeta, Settings } from '../types';
 import { createDvd } from './dvd';
 import { createClock } from './clock';
 import { createParticles } from './particles';

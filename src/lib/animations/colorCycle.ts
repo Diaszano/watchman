@@ -1,4 +1,4 @@
-import type { Animation, ColorPaletteStops } from '@/lib/types';
+import type { Animation, ColorPaletteStops } from '../types';
 import { COLOR_PALETTES, DEFAULT_COLOR_PALETTE } from './colorPalettes';
 
 const channels = (hex: string): [number, number, number] => [

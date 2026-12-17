@@ -1,10 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '@/stores/settingsStore';
-import type { AnimationFrame, Settings } from '@/lib/types';
-import { createClock } from './clock';
-import { createCustomLogo } from './customLogo';
-import { createCustomText } from './customText';
-import { createDvd } from './dvd';
+import './helpers/dom';
+import { afterEach, describe, expect, test, mock } from 'bun:test';
+import { restoreImage, stubImage } from './helpers/image';
+import { defaultSettings } from '../src/stores/settingsStore';
+import type { AnimationFrame, Settings } from '../src/lib/types';
+import { createClock } from '../src/lib/animations/clock';
+import { createCustomLogo } from '../src/lib/animations/customLogo';
+import { createCustomText } from '../src/lib/animations/customText';
+import { createDvd } from '../src/lib/animations/dvd';
 
 interface TrackedContext {
   ctx: CanvasRenderingContext2D;
@@ -23,8 +25,8 @@ const createTrackedContext = (): TrackedContext => {
   let currentFont = '';
 
   const ctx = {
-    beginPath: vi.fn(),
-    fill: vi.fn(),
+    beginPath: mock(),
+    fill: mock(),
     set font(f: string) {
       currentFont = f;
       fonts.push(f);
@@ -35,20 +37,20 @@ const createTrackedContext = (): TrackedContext => {
     textAlign: 'center',
     textBaseline: 'middle',
     fillStyle: '#ffffff',
-    measureText: vi.fn((text: string) => {
+    measureText: mock((text: string) => {
       // Parse font size from font string, e.g. "600 120px ui-monospace" -> 120
       const match = currentFont.match(/(\d+(?:\.\d+)?)px/);
       const fontSize = match ? parseFloat(match[1]!) : 16;
       // In monospace / system fonts, character width is roughly 0.6 * fontSize
       return { width: text.length * fontSize * 0.6 };
     }),
-    fillText: vi.fn((text: string, x: number, y: number) => {
+    fillText: mock((text: string, x: number, y: number) => {
       fillTexts.push({ text, x, y });
     }),
-    drawImage: vi.fn((img: unknown, x: number, y: number, w: number, h: number) => {
+    drawImage: mock((img: unknown, x: number, y: number, w: number, h: number) => {
       drawImages.push({ img, x, y, w, h });
     }),
-    roundRect: vi.fn((x: number, y: number, w: number, h: number, r: number) => {
+    roundRect: mock((x: number, y: number, w: number, h: number, r: number) => {
       roundRects.push({ x, y, w, h, r });
     }),
   } as unknown as CanvasRenderingContext2D;
@@ -73,8 +75,10 @@ const makeFrame = (
   customImageUrl,
 });
 
+afterEach(restoreImage);
+
 describe('viewport bounds and small screen adaptation', () => {
-  it('fits default clock within a 390px mobile viewport without clipping', () => {
+  test('fits default clock within a 390px mobile viewport without clipping', () => {
     const tracked = createTrackedContext();
     const clock = createClock();
 
@@ -97,7 +101,7 @@ describe('viewport bounds and small screen adaptation', () => {
     expect(lastText.y).toBeLessThanOrEqual(844 - fontSize / 2);
   });
 
-  it('fits custom text of 500 characters within small viewports', () => {
+  test('fits custom text of 500 characters within small viewports', () => {
     const longText = 'A'.repeat(500);
     const viewports = [
       { w: 320, h: 568 },
@@ -123,7 +127,7 @@ describe('viewport bounds and small screen adaptation', () => {
     }
   });
 
-  it('fits panoramic and vertical custom logos within small viewports at max size', () => {
+  test('fits panoramic and vertical custom logos within small viewports at max size', () => {
     const viewports = [
       { w: 320, h: 568 },
       { w: 390, h: 844 },
@@ -136,9 +140,8 @@ describe('viewport bounds and small screen adaptation', () => {
     ];
 
     for (const imgProps of aspectImages) {
-      vi.stubGlobal(
-        'Image',
-        vi.fn(function mockImage() {
+      stubImage(
+        mock(function mockImage() {
           return { src: 'blob:logo', complete: true, ...imgProps };
         }),
       );
@@ -160,7 +163,7 @@ describe('viewport bounds and small screen adaptation', () => {
     }
   });
 
-  it('fits DVD logo at max size 200 in small viewports', () => {
+  test('fits DVD logo at max size 200 in small viewports', () => {
     const viewports = [
       { w: 320, h: 568 },
       { w: 390, h: 844 },
@@ -183,7 +186,7 @@ describe('viewport bounds and small screen adaptation', () => {
     }
   });
 
-  it('preserves position and adapts bounds smoothly during viewport resize without reset', () => {
+  test('preserves position and adapts bounds smoothly during viewport resize without reset', () => {
     const tracked = createTrackedContext();
     const dvd = createDvd();
 
@@ -207,7 +210,7 @@ describe('viewport bounds and small screen adaptation', () => {
     expect(Number.isFinite(pos2.y)).toBe(true);
   });
 
-  it('does not draw when width or height is zero', () => {
+  test('does not draw when width or height is zero', () => {
     const tracked = createTrackedContext();
     const clock = createClock();
     const dvd = createDvd();
