@@ -6,7 +6,7 @@ coverage/
 .nyc_output/
 test-results/
 playwright-report/
-.vite/
+.astro/
 .cache/
 .temp/
 .tmp/

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Watchman" description="Interactive browser screensaver to reduce OLED burn-in risk.">
+  <main>
+    <h1 data-i18n="app.title">Watchman</h1>
+  </main>
+  <script>
+    import { initPage } from '../scripts/page';
+    initPage();
+  </script>
+</Base>

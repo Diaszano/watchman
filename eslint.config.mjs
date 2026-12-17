@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import eslintPluginAstro from 'eslint-plugin-astro';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -7,6 +8,7 @@ export default [
   {
     ignores: [
       'dist/',
+      '.astro/',
       'dev-dist/',
       'coverage/',
       'public/',
@@ -22,8 +24,9 @@ export default [
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  ...eslintPluginAstro.configs.recommended,
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,astro}'],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -31,7 +34,7 @@ export default [
     },
   },
   {
-    files: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'tests/**/*.ts'],
+    files: ['tests/**/*.ts'],
     languageOptions: {
       globals: {
         ...globals.browser,

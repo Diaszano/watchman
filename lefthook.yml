@@ -4,11 +4,11 @@ pre-commit:
     validate-branch:
       run: bun run check:branch
     prettier:
-      glob: '*.{js,mjs,cjs,ts,mts,cts,tsx,css,json,html,yml,yaml,md}'
+      glob: '*.{js,mjs,cjs,ts,mts,cts,css,astro,json,html,yml,yaml,md}'
       run: bunx prettier --write {staged_files}
       stage_fixed: true
     eslint:
-      glob: '*.{js,mjs,cjs,ts,mts,cts,tsx}'
+      glob: '*.{js,mjs,cjs,ts,mts,cts,astro}'
       run: bunx eslint --fix {staged_files}
       stage_fixed: true
     actionlint:

@@ -1,0 +1,43 @@
+---
+import { createHash } from 'node:crypto';
+import '../styles/global.css';
+import { withBase } from '../lib/url';
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+// Applies the saved theme and language before the first paint. Inline scripts are not hashed
+// by Astro's CSP, so hash it here from the exact text rendered
+const themeScript = `(function () {
+  var s = {};
+  try {
+    s = JSON.parse(localStorage.getItem('watchman-settings')).state || {};
+  } catch {}
+  var root = document.documentElement;
+  var dark =
+    s.theme === 'dark' ||
+    (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('dark', dark);
+  if (s.lang === 'pt' || s.lang === 'en') root.lang = s.lang;
+})();`;
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).digest('base64')}`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={withBase('/favicon.png')} />
+    <link rel="apple-touch-icon" href={withBase('/icons/icon-192.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase('/icons/icon-192.png')} />
+    <script is:inline set:html={themeScript} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

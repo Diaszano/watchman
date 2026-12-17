@@ -14,9 +14,12 @@ run = ["bun run lint", "bun run lint:actions"]
 [tasks.test]
 run = ["bun run audit:production", "bun run test", "bun run test:release"]
 
+[tasks.typecheck]
+run = "bun run typecheck"
+
 [tasks.build]
 run = "bun run build"
 
 # .github/workflows/ci.yml runs this same task.
 [tasks.ci]
-depends = ["fmt-check", "lint", "test", "build"]
+depends = ["fmt-check", "lint", "typecheck", "test", "build"]
