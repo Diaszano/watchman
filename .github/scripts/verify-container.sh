@@ -100,8 +100,7 @@ assert_header "x-frame-options: deny"
 assert_header "referrer-policy: no-referrer"
 assert_header "permissions-policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=(), screen-wake-lock=(self)"
 # The <meta> of each page carries the hashed script-src and style-src; the header adds what a <meta> cannot set
-grep -Fq "content-security-policy: frame-ancestors 'none'" <<<"$headers" ||
-  fail "missing frame-ancestors Content-Security-Policy header"
+assert_header "content-security-policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 grep -Fq "cache-control: no-cache" <<<"$headers" ||
   fail "home page must revalidate"
 grep -Eq '^server: nginx/[0-9]' <<<"$headers" &&
