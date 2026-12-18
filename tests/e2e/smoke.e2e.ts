@@ -272,12 +272,24 @@ describe('player', () => {
 
   test('shortcuts are off while a dialog is open; Escape closes it, then leaves the player', async () => {
     const { page } = await open('play/');
+    const label = page.locator('[data-animation-label]');
+    const before = await label.textContent();
     await page.keyboard.press('s');
     expect(await dialogOpen(page, '#settings-panel')).toBe(true);
+    // Off the close button, so no focused control swallows the keys
+    const focused = await page.locator('#settings-panel').evaluate((d) => {
+      d.tabIndex = -1;
+      d.focus();
+      return document.activeElement === d;
+    });
+    expect(focused).toBe(true);
+    await page.keyboard.press('n');
     await page.keyboard.press('Space');
+    expect(await label.textContent()).toBe(before);
     expect(await page.locator('[data-paused]').isVisible()).toBe(false);
     await page.keyboard.press('Escape');
     expect(await dialogOpen(page, '#settings-panel')).toBe(false);
+    expect(page.url()).toEndWith('/play/');
     await page.keyboard.press('Escape');
     await page.waitForURL((url) => !url.pathname.endsWith('/play/'));
     await page.close();
