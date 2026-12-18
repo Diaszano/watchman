@@ -204,3 +204,13 @@ tests/e2e/        # teste de fumaça com Playwright (smoke.e2e.ts)
 ### Cabeçalhos de segurança
 
 O build do Astro gera uma `<meta>` de CSP com o hash de cada script e estilo, o que também funciona no GitHub Pages. O nginx acrescenta um cabeçalho `Content-Security-Policy` reduzido, só com o que uma `<meta>` não consegue carregar (`frame-ancestors`, `base-uri`, `object-src`, `form-action`). A PWA vem do `@vite-pwa/astro`.
+
+---
+
+## Segurança
+
+Para relatar uma vulnerabilidade em privado, consulte a [política de segurança](SECURITY.md). Execute `bun audit` para verificar também as ferramentas de desenvolvimento; `bun run audit:production` verifica as dependências de execução.
+
+## Licença
+
+MIT

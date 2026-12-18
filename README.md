@@ -223,3 +223,13 @@ tests/e2e/        # Playwright smoke test (smoke.e2e.ts)
 ### Security headers
 
 The Astro build emits a CSP `<meta>` with the hash of every script and style, so it also works on GitHub Pages. nginx adds a reduced `Content-Security-Policy` header with only what a `<meta>` cannot carry (`frame-ancestors`, `base-uri`, `object-src`, `form-action`). The PWA comes from `@vite-pwa/astro`.
+
+---
+
+## Security
+
+To report a vulnerability privately, see the [security policy](SECURITY.md). Run `bun audit` to inspect development tools too; `bun run audit:production` checks runtime dependencies.
+
+## License
+
+MIT
