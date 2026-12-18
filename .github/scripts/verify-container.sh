@@ -112,6 +112,16 @@ play_headers="$(curl --silent --show-error --dump-header - --output /dev/null "$
 grep -Fq "cache-control: no-cache" <<<"$play_headers" ||
   fail "player page must revalidate"
 
+for revalidated in /sw.js /manifest.webmanifest; do
+  revalidated_headers="$(curl --silent --show-error --dump-header - --output /dev/null "$base_url$revalidated" |
+    tr -d '\r' | tr '[:upper:]' '[:lower:]')"
+  grep -Fqx "cache-control: no-cache" <<<"$revalidated_headers" || fail "$revalidated must revalidate"
+done
+
+# The redirect stays relative, so it works on whatever port the container is published
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code} %header{location}' "$base_url/play")" == "301 /play/" ]] ||
+  fail "/play must redirect to /play/"
+
 index_html="$(curl --fail --silent --show-error "$base_url/")"
 grep -Fqi 'http-equiv="content-security-policy"' <<<"$index_html" ||
   fail "home page is missing its Content-Security-Policy <meta>"
