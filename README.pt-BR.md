@@ -167,7 +167,7 @@ Conventional Commits determina a próxima versão: `fix`, `perf` e `revert` gera
 
 Mantenha as permissões padrão do GitHub Actions em somente leitura. O commit de release, a tag e o GitHub Release são criados com o token do GitHub App de release (variável `RELEASE_APP_ID` e secret `RELEASE_APP_PRIVATE_KEY`); o job da imagem solicita explicitamente escrita em conteúdo e pacotes para publicar as imagens no GHCR e anexar o SBOM.
 
-Proteja `main` com pull requests e as verificações `pr-checks` (nome do branch, título do pull request e commits), `quality` (formatação, lint, análise das dependências de produção, testes, configuração de release e build), `e2e` (testes de navegador contra o container de produção), `Dependency Review` e `Container security`.
+Proteja `main` com pull requests e as verificações `pr-checks` (nome do branch, título do pull request e commits), `quality` (formatação, lint, análise das dependências de produção, testes, configuração de release e build), `e2e` (testes de navegador do build servido em `/watchman/`), `Dependency Review` e `Container security`.
 
 ---
 
