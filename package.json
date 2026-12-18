@@ -51,7 +51,7 @@
     "playwright": "^1.65.2",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
-    "semantic-release": "^25.0.9",
+    "semantic-release": "^26.0.2",
     "sharp": "^0.35.6",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.74.0"
