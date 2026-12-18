@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { translate } from '../../lib/i18n';
+import type { ImageKey } from '../../scripts/settings-images';
+interface Props extends HTMLAttributes<'div'> {
+  labelKey: string;
+  image: ImageKey;
+}
+const { labelKey, image, ...rest } = Astro.props;
+const id = `settings-file-${image}`;
+---
+
+<div class="setting-upload" {...rest}>
+  <label for={id} class="setting-label" data-i18n={labelKey}>
+    {translate('en', labelKey)}
+  </label>
+  <span class="upload-actions">
+    <button
+      type="button"
+      class="upload-clear"
+      aria-label={`${translate('en', 'settings.clear')} ${translate('en', labelKey)}`}
+      data-image-clear={image}
+      data-label-key={labelKey}
+      data-i18n="settings.clear"
+      hidden
+    >
+      {translate('en', 'settings.clear')}
+    </button>
+    <input id={id} type="file" accept="image/*" class="setting-file" data-image={image} />
+  </span>
+</div>

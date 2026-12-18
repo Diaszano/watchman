@@ -14,7 +14,7 @@ Usar os tokens de `src/styles/theme.css` como fonte dos valores. O violeta marca
 
 ## Typography
 
-Manter a pilha de fontes de sistema definida em `src/styles/index.css`. Ela combina com o caráter de ferramenta desktop e preserva leitura familiar nas plataformas atendidas. Diferenciar títulos, descrições e rótulos por tamanho e peso, sem depender de maiúsculas espaçadas ou de texto pequeno de baixo contraste.
+Manter a pilha de fontes de sistema definida em `src/styles/global.css`. Ela combina com o caráter de ferramenta desktop e preserva leitura familiar nas plataformas atendidas. Diferenciar títulos, descrições e rótulos por tamanho e peso, sem depender de maiúsculas espaçadas ou de texto pequeno de baixo contraste.
 
 ## Layout
 

@@ -13,7 +13,7 @@ junit.xml
 *.tsbuildinfo
 
 # Tool caches and temporary files
-.vite/
+.astro/
 .eslintcache
 .cache/
 .temp/

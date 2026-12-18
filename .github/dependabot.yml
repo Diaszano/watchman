@@ -44,9 +44,12 @@ updates:
       production:
         dependency-type: 'production'
         update-types: ['minor', 'patch']
+      # Their transitive packages carry `bun patch` patches (patches/): a bump breaks
+      # `bun install --frozen-lockfile` until the patch is regenerated, so keep them out of the group
       development:
         dependency-type: 'development'
         update-types: ['minor', 'patch']
+        exclude-patterns: ['@vite-pwa/astro', '@unplugin-pwa/core']
 
   # The base images ship in the published image, so "fix" cuts a version and a new image
   - package-ecosystem: 'docker'

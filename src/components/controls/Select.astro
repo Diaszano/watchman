@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { translate } from '../../lib/i18n';
+interface Props extends HTMLAttributes<'label'> {
+  labelKey: string;
+  setting: string;
+  /** Options with a labelKey follow the language; a plain label never changes. */
+  options: { value: string; labelKey?: string; label?: string }[];
+  type?: 'number';
+}
+const { labelKey, setting, options, type, ...rest } = Astro.props;
+const label = translate('en', labelKey);
+---
+
+<label class="setting-row" {...rest}>
+  <span class="setting-label" data-i18n={labelKey}>
+    {label}
+  </span>
+  <select
+    class="setting-select"
+    aria-label={label}
+    data-i18n-attr={`aria-label:${labelKey}`}
+    data-setting={setting}
+    data-type={type}
+  >
+    {options.map((option) => (
+      <option value={option.value} data-i18n={option.labelKey}>
+        {option.labelKey ? translate('en', option.labelKey) : option.label}
+      </option>
+    ))}
+  </select>
+</label>

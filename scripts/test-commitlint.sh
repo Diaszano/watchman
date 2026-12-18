@@ -8,10 +8,10 @@ valid_messages=(
 )
 
 for message in "${valid_messages[@]}"; do
-  printf '%s\n' "$message" | bunx commitlint
+  printf '%s\n' "$message" | bunx --bun commitlint
 done
 
-if printf '%s\n' "update pipeline" | bunx commitlint; then
+if printf '%s\n' "update pipeline" | bunx --bun commitlint; then
   echo "Expected an invalid commit message to be rejected" >&2
   exit 1
 fi

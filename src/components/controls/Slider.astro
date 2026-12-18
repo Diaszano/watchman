@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { translate } from '../../lib/i18n';
+interface Props extends HTMLAttributes<'label'> {
+  labelKey: string;
+  setting: string;
+  min: number;
+  max: number;
+  step: number;
+}
+const { labelKey, setting, min, max, step, ...rest } = Astro.props;
+const label = translate('en', labelKey);
+---
+
+<label class="setting-slider" {...rest}>
+  <span class="slider-heading">
+    <span class="slider-label" data-i18n={labelKey}>
+      {label}
+    </span>
+    <span class="setting-value" aria-hidden="true" data-display></span>
+  </span>
+  <input
+    type="range"
+    class="setting-range"
+    aria-label={label}
+    data-i18n-attr={`aria-label:${labelKey}`}
+    data-setting={setting}
+    min={min}
+    max={max}
+    step={step}
+  />
+</label>

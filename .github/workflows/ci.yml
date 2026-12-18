@@ -13,7 +13,7 @@ concurrency:
 permissions:
   contents: read
 
-# Job ids double as the check names a "main" ruleset requires (pr-checks, quality);
+# Job ids double as the check names a "main" ruleset requires (pr-checks, quality, e2e);
 # renaming them, or giving them a `name:`, changes the names the ruleset has to require
 jobs:
   pr-checks:
@@ -47,6 +47,28 @@ jobs:
       - name: Format, lint, test and build
         run: mise run ci
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup project
+        uses: Diaszano/workflows/actions/setup@v2
+        with:
+          install: bun install --frozen-lockfile
+          cache-paths: ~/.bun/install/cache
+          cache-key-files: bun.lock
+
+      - name: Install Chromium
+        run: bunx --bun playwright install --with-deps chromium
+
+      - name: Browser smoke tests
+        run: bun run test:e2e
+
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
@@ -76,7 +98,9 @@ jobs:
       - name: Setup project
         uses: Diaszano/workflows/actions/setup@v2
         with:
-          tools: bun
+          install: bun install --frozen-lockfile
+          cache-paths: ~/.bun/install/cache
+          cache-key-files: bun.lock
 
       - name: Verify container configuration
         run: bun scripts/test-container-config.mjs
@@ -86,6 +110,29 @@ jobs:
 
       - name: Verify production container
         run: .github/scripts/verify-container.sh watchman:ci
+
+      # The browser tests again, now against nginx with its headers
+      - name: Start production container
+        run: |
+          docker run --detach --rm --name watchman-e2e --publish 127.0.0.1:8080:8080 watchman:ci
+          for _ in {1..30}; do
+            curl --fail --silent --max-time 2 http://127.0.0.1:8080/health >/dev/null && exit 0
+            sleep 1
+          done
+          echo "Container did not answer /health within 30 seconds" >&2
+          exit 1
+
+      - name: Install Chromium
+        run: bunx --bun playwright install --with-deps chromium
+
+      - name: Browser smoke tests against the container
+        env:
+          E2E_ORIGIN: http://127.0.0.1:8080
+        run: bun test ./tests/e2e/smoke.e2e.ts
+
+      - name: Stop production container
+        if: always()
+        run: docker stop watchman-e2e || true
 
       - name: Report all HIGH/CRITICAL vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

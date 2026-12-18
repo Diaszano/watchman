@@ -1,0 +1,30 @@
+diff --git a/dist/detector-DhMhccq1.mjs b/dist/detector-DhMhccq1.mjs
+index bcd23ebd993b6a5e72def403896cb865710a6800..4ea4df9dd85141a41038bccfc0a7cdca5a8d856e 100644
+--- a/dist/detector-DhMhccq1.mjs
++++ b/dist/detector-DhMhccq1.mjs
+@@ -7,8 +7,23 @@
+ */
+ import { n as __exportAll } from "./rolldown-runtime-C1vCxjx1.mjs";
+ import { t as BundlerNames } from "./utils-CoKZCXdC.mjs";
+-import { findPackageJSON } from "node:module";
+-import { readFileSync } from "node:fs";
++import * as nodeModule from "node:module";
++import { existsSync, readFileSync } from "node:fs";
++import { dirname, join } from "node:path";
++// shortcut: Bun has no module.findPackageJSON (Node 23.2+), so resolve the entry with CJS `require` conditions and walk up to package.json; unlike Node's ESM findPackageJSON, an ESM-only package with no `require`/`default` export is reported missing; upgrade when Bun ships findPackageJSON
++const findPackageJSON = nodeModule.findPackageJSON ?? ((specifier, basePath) => {
++	let dir;
++	try {
++		dir = dirname(nodeModule.createRequire(basePath).resolve(specifier));
++	} catch {
++		throw Object.assign(new Error(`Cannot find package '${specifier}'`), { code: "ERR_MODULE_NOT_FOUND" });
++	}
++	for (;; dir = dirname(dir)) {
++		const file = join(dir, "package.json");
++		if (existsSync(file) && JSON.parse(readFileSync(file, "utf8")).name === specifier) return file;
++		if (dirname(dir) === dir) return;
++	}
++});
+ import { getMajor, isGreaterThanOrEqual } from "verkit";
+ // src/build/builder/detector.ts
+ var detector_exports = __exportAll({ detect: () => detect });

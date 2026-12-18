@@ -71,7 +71,7 @@ O canvas acompanha a proporção de pixels do dispositivo, limitada a 2 para man
 
 ## Tecnologias
 
-TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Bun · ESLint · Prettier · Docker · Nginx.
+TypeScript · Astro · Bun · CSS · zustand (vanilla) · bun test · Playwright · ESLint · Prettier · PWA · Docker · Nginx.
 
 ---
 
@@ -90,19 +90,20 @@ Use `bun install --frozen-lockfile` para instalar exatamente o que o `bun.lock` 
 ### Desenvolvimento
 
 ```bash
-bun run dev        # servidor de desenvolvimento Vite em http://localhost:5173
+bun run dev        # servidor de desenvolvimento do Astro em http://localhost:4321
 ```
 
 ### Outros comandos
 
 ```bash
-bun run build        # verifica os tipos e gera a versão de produção em dist/
+bun run build        # gera a versão de produção em dist/ (BASE_PATH define a base: / por padrão, /watchman/ no Pages)
 bun run preview      # abre uma prévia da versão de produção
 bun run lint         # executa o ESLint
 bun run format       # formata com Prettier
 bun run format:check # verifica a formatação sem modificar arquivos
-bun run test         # bun test (lib/scripts) + Vitest (componentes)
-bun run test:watch   # executa o Vitest em modo de observação
+bun run typecheck    # astro sync + tsc
+bun run test         # bun test (src/lib e src/scripts)
+bun run test:e2e     # teste de fumaça com Playwright sobre um build em /watchman/
 bun run test:commits # valida as mensagens dos commits locais
 bun run test:release # valida a configuração de release
 bun run audit:production # verifica vulnerabilidades nas dependências de produção
@@ -140,10 +141,10 @@ Execute localmente a imagem de produção protegida:
 docker compose up --build      # http://localhost:8080
 ```
 
-Execute o servidor de desenvolvimento Vite com HMR dentro de um contêiner:
+Execute o servidor de desenvolvimento do Astro dentro de um contêiner:
 
 ```bash
-docker compose --profile dev up --build   # http://localhost:5173
+docker compose --profile dev up --build   # http://localhost:4321
 ```
 
 Por padrão, os dois serviços do Compose escutam apenas em `127.0.0.1`, portanto não ficam expostos a outros dispositivos da rede. Adicione um proxy reverso explícito ou altere o endereço de escuta quando o acesso remoto for intencional.
@@ -152,7 +153,7 @@ Para implantação remota, sirva a aplicação por HTTPS, normalmente por meio d
 
 ## Implantação em produção
 
-O `Dockerfile` usa uma compilação em múltiplos estágios: o Bun (na versão fixada no `mise.toml`) gera os arquivos estáticos e o NGINX 1.30.3 Alpine Slim serve apenas o conteúdo de `dist/`. O contêiner é executado com o usuário não root `nginx` na porta 8080, fornece o endpoint `/health`, usa um sistema de arquivos raiz somente leitura no Compose e envia cabeçalhos básicos de segurança para o navegador. O `nginx.conf` também configura compressão, cache imutável para arquivos com hash, fallback da SPA e revalidação do shell da aplicação e dos metadados da PWA.
+O `Dockerfile` usa uma compilação em múltiplos estágios: o Bun (na versão fixada no `mise.toml`) gera os arquivos estáticos e o NGINX 1.30.3 Alpine Slim serve apenas o conteúdo de `dist/`. O contêiner é executado com o usuário não root `nginx` na porta 8080, fornece o endpoint `/health`, usa um sistema de arquivos raiz somente leitura no Compose e envia cabeçalhos básicos de segurança para o navegador. O `nginx.conf` também configura compressão, cache imutável para arquivos com hash, roteamento das páginas estáticas e revalidação do shell da aplicação e dos metadados da PWA.
 
 A imagem-base do NGINX é fixada por um hash imutável e a do Bun segue o `mise.toml`. Ao atualizar qualquer uma delas, reconstrua a imagem e execute a verificação local do contêiner e a análise do Trivy antes da publicação.
 
@@ -166,33 +167,43 @@ Conventional Commits determina a próxima versão: `fix`, `perf` e `revert` gera
 
 Mantenha as permissões padrão do GitHub Actions em somente leitura. O commit de release, a tag e o GitHub Release são criados com o token do GitHub App de release (variável `RELEASE_APP_ID` e secret `RELEASE_APP_PRIVATE_KEY`); o job da imagem solicita explicitamente escrita em conteúdo e pacotes para publicar as imagens no GHCR e anexar o SBOM.
 
-Proteja `main` com pull requests e as verificações `pr-checks` (nome do branch, título do pull request e commits), `quality` (formatação, lint, análise das dependências de produção, testes, configuração de release e build), `Dependency Review` e `Container security`.
+Proteja `main` com pull requests e as verificações `pr-checks` (nome do branch, título do pull request e commits), `quality` (formatação, lint, análise das dependências de produção, testes, configuração de release e build), `e2e` (testes de navegador do build servido em `/watchman/`), `Dependency Review` e `Container security`.
 
 ---
 
 ## Arquitetura
 
-O pipeline de renderização é intencionalmente baseado em canvas e usa pouco React: o React controla a estrutura da aplicação (navegação, configurações, sobreposições e fundo), enquanto um único loop de `requestAnimationFrame` desenha os pixels das animações.
+O Watchman é um site estático em [Astro](https://astro.build/) com duas rotas: `/` (galeria de animações) e `/play/` (player); o link antigo `/#/play` redireciona para `/play/`. O pipeline de renderização é intencionalmente baseado em canvas: as páginas Astro geram a marcação, scripts simples de navegador controlam o comportamento e um único loop de `requestAnimationFrame` desenha os pixels das animações.
 
-- O `useAnimationLoop` (adaptador sobre `src/scripts/animation-loop.ts`) lê as configurações com `getState()` do Zustand a cada quadro. Assim, os ajustes aparecem imediatamente sem novas renderizações do React. O hook centraliza o dimensionamento por DPR, o limite de FPS, a pausa quando a aba fica oculta e coordena o deslocamento anti burn-in em conjunto entre canvas e fundo.
+| Rota     | Script de entrada       |
+| -------- | ----------------------- |
+| `/`      | `src/scripts/home.ts`   |
+| `/play/` | `src/scripts/player.ts` |
+
+As dependências seguem uma única direção: `src/pages` usam `src/layouts`, `src/components` e `src/scripts`; `src/scripts` usam `src/lib`; `src/lib` é puro (sem DOM ao ser importado, sem `zustand` e sem importar de `src/scripts`); `src/components` são só marcação `.astro`, sem `<script>`.
+
+- O `src/scripts/animation-loop.ts` lê as configurações com `getState()` do Zustand a cada quadro. Assim, os ajustes aparecem imediatamente. Ele centraliza o dimensionamento por DPR, o limite de FPS, a pausa quando a aba fica oculta e coordena o deslocamento anti burn-in em conjunto entre canvas e fundo.
 - Cada **animação é um módulo independente** que expõe uma fábrica `() => { draw(frame) }`. O estado permanece no fechamento da função e é reiniciado ao trocar de animação. Para adicionar uma, crie um módulo, uma entrada no registro em `src/lib/animations/index.ts` e nomes em inglês/português em `src/lib/i18n.ts`; consulte o [guia de contribuição de animações](CONTRIBUTING.md#adding-an-animation).
-- A **navegação** usa o hash nativo do navegador e mantém o fluxo de duas páginas sem dependências adicionais.
+- A **navegação** são links simples entre as duas páginas estáticas; todo link e arquivo de `public/` passa por `withBase()`, porque o site roda em `/` no Docker e em `/watchman/` no GitHub Pages.
 - As **configurações** ficam em um único store fortemente tipado e persistido no LocalStorage por `zustand/middleware`; imagens enviadas são armazenadas separadamente no IndexedDB.
 
 ### Estrutura de pastas
 
 ```text
 src/
- ├── components/   # interface reutilizável: botões, controles, configurações etc.
- ├── hooks/        # adaptadores React finos sobre src/scripts
- ├── lib/          # lógica sem DOM: animações, i18n, regras de configurações, tipos, matemática e cores
- ├── pages/        # HomePage e PlayerPage
+ ├── components/   # só marcação .astro (Button, controles, SettingsPanel etc.)
+ ├── layouts/      # Base.astro: head, meta de CSP, PWA e scripts compartilhados
+ ├── lib/          # regras puras: animações, i18n, configurações, tipos, matemática e cores
+ ├── pages/        # index.astro (/) e play.astro (/play/)
  ├── scripts/      # código de navegador: loop de animação, wake lock, tela cheia, atalhos, imagens e store de configurações
- ├── stores/       # settingsStore (ligação do store de configurações ao React)
- ├── styles/       # entrada do Tailwind
- └── App.tsx
-tests/            # testes de unidade de src/lib e src/scripts (bun test)
+ └── styles/       # theme.css (tokens) e global.css (classes nomeadas)
+tests/            # bun test de src/lib e src/scripts
+tests/e2e/        # teste de fumaça com Playwright (smoke.e2e.ts)
 ```
+
+### Cabeçalhos de segurança
+
+O build do Astro gera uma `<meta>` de CSP com o hash de cada script e estilo, o que também funciona no GitHub Pages. O nginx acrescenta um cabeçalho `Content-Security-Policy` reduzido, só com o que uma `<meta>` não consegue carregar (`frame-ancestors`, `base-uri`, `object-src`, `form-action`). A PWA vem do `@vite-pwa/astro`.
 
 ---
 

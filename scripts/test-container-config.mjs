@@ -46,9 +46,9 @@ assert.deepEqual(web.volumes ?? [], []);
 
 const development = composeConfig('--profile', 'dev');
 const dev = development.services.dev;
-const devPort = port(dev, 5173);
-assert.ok(devPort, 'dev must publish container port 5173');
+const devPort = port(dev, 4321);
+assert.ok(devPort, 'dev must publish container port 4321');
 assert.equal(devPort.host_ip, '127.0.0.1');
-assert.equal(devPort.published, '5173');
+assert.equal(devPort.published, '4321');
 
 console.log('Container configuration verification passed');

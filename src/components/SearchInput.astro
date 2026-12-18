@@ -1,0 +1,60 @@
+---
+import { translate } from '../lib/i18n';
+interface Props {
+  labelKey: string;
+  clearLabelKey: string;
+}
+const { labelKey, clearLabelKey } = Astro.props;
+const label = translate('en', labelKey);
+const clearLabel = translate('en', clearLabelKey);
+---
+
+<div class="search-field">
+  <svg
+    class="search-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="8"></circle>
+    <path d="m21 21-4.3-4.3"></path>
+  </svg>
+  <input
+    type="search"
+    class="search-input"
+    data-search
+    aria-label={label}
+    placeholder={label}
+    data-i18n-attr={`aria-label:${labelKey};placeholder:${labelKey}`}
+  />
+  <div class="search-end">
+    <button
+      type="button"
+      class="search-clear"
+      data-clear-input
+      hidden
+      title={clearLabel}
+      aria-label={clearLabel}
+      data-i18n-attr={`title:${clearLabelKey};aria-label:${clearLabelKey}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+    <kbd class="search-kbd" data-search-hint>
+      /
+    </kbd>
+  </div>
+</div>

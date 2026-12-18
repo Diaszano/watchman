@@ -1,0 +1,52 @@
+---
+import { animations } from '../lib/animations/index';
+import { previews } from '../lib/animations/previews';
+import { translate } from '../lib/i18n';
+import Button from './Button.astro';
+const t = (key: string) => translate('en', key);
+---
+
+<fieldset
+  class="animation-grid"
+  data-animation-grid
+  aria-label={t('home.animation')}
+  data-i18n-attr="aria-label:home.animation"
+>
+  {animations.map((a) => {
+    const [symbol, category] = previews[a.id] ?? ['✦', 'effects'];
+    return (
+      <button
+        type="button"
+        class="animation-card"
+        data-animation-id={a.id}
+        data-category={category}
+        aria-pressed="false"
+      >
+        <span aria-hidden="true" class={`animation-art preview-${a.id}`}>
+          <span class="preview-symbol">{symbol}</span>
+          <span class="selection-indicator" />
+        </span>
+        <span class="card-caption">
+          <span class="card-title" data-i18n={`anim.${a.id}`}>
+            {t(`anim.${a.id}`)}
+          </span>
+          <span class="card-category" data-i18n={`home.category.${category}`}>
+            {t(`home.category.${category}`)}
+          </span>
+        </span>
+      </button>
+    );
+  })}
+</fieldset>
+
+<div class="empty-state" data-empty-state hidden>
+  <h3 class="empty-state-title" data-i18n="home.noResults">
+    {t('home.noResults')}
+  </h3>
+  <p class="empty-state-text" data-i18n="home.noResultsDesc">
+    {t('home.noResultsDesc')}
+  </p>
+  <Button size="sm" variant="secondary" class="empty-state-action" data-clear-search>
+    <span data-i18n="home.clearSearch">{t('home.clearSearch')}</span>
+  </Button>
+</div>

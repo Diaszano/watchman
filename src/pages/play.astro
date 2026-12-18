@@ -1,0 +1,63 @@
+---
+import Icon from '../components/Icon.astro';
+import IconButton from '../components/IconButton.astro';
+import SettingsPanel from '../components/SettingsPanel.astro';
+import ShortcutsOverlay from '../components/ShortcutsOverlay.astro';
+import Base from '../layouts/Base.astro';
+import { translate } from '../lib/i18n';
+const t = (key: string) => translate('en', key);
+---
+
+<Base title="Watchman" description="Interactive browser screensaver to reduce OLED burn-in risk.">
+  <div class="player">
+    <div class="player-scene" data-testid="screensaver-scene">
+      <div class="player-background" data-background aria-hidden="true"></div>
+      <canvas></canvas>
+    </div>
+
+    <div class="fps fps--low" data-fps hidden>
+      <span class="fps-dot" aria-hidden="true"></span>
+      <span class="fps-text">
+        <span data-fps-value>0</span> <span data-i18n="player.fps">{t('player.fps')}</span>
+      </span>
+    </div>
+
+    <div class="player-paused" data-paused hidden>
+      <span class="player-badge">
+        <span aria-hidden="true">⏸</span>
+        <span data-i18n="player.paused">{t('player.paused')}</span>
+      </span>
+    </div>
+
+    <div class="player-notice" data-wake-notice hidden data-i18n="settings.wakeLockUnsupported">
+      {t('settings.wakeLockUnsupported')}
+    </div>
+
+    <div
+      role="toolbar"
+      class="player-hud player-toolbar"
+      aria-label={t('player.controls')}
+      data-i18n-attr="aria-label:player.controls"
+    >
+      <IconButton icon="pause" labelKey="player.pause" data-action="pause">
+        <span data-play-icon hidden>
+          <Icon name="play" />
+        </span>
+      </IconButton>
+      <IconButton icon="help" labelKey="player.shortcuts" data-action="shortcuts" />
+      <IconButton icon="settings" labelKey="player.settings" data-action="settings" />
+      <IconButton icon="fullscreen" labelKey="player.fullscreen" data-action="fullscreen" />
+      <IconButton icon="close" labelKey="player.close" data-action="close" />
+    </div>
+
+    <div class="player-hud player-label" data-animation-label aria-live="polite">
+      <span class="player-label-dot" aria-hidden="true"></span>
+      <span data-i18n="anim.dvd">{t('anim.dvd')}</span>
+    </div>
+  </div>
+  <SettingsPanel overlay />
+  <ShortcutsOverlay />
+  <script>
+    import '../scripts/player';
+  </script>
+</Base>

@@ -1,0 +1,266 @@
+---
+import { animations } from '../lib/animations';
+import { translate } from '../lib/i18n';
+import Button from './Button.astro';
+import ColorInput from './controls/ColorInput.astro';
+import FileField from './controls/FileField.astro';
+import Select from './controls/Select.astro';
+import Slider from './controls/Slider.astro';
+import Toggle from './controls/Toggle.astro';
+import Icon from './Icon.astro';
+import IconButton from './IconButton.astro';
+interface Props {
+  /** The player's dark glass look, whatever the theme. */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const t = (key: string) => translate('en', key);
+const tabs = ['animation', 'oled', 'playlist', 'general'] as const;
+const palettes = ['watchman', 'aurora', 'sunset', 'ocean', 'custom'];
+---
+
+<dialog
+  id="settings-panel"
+  class:list={['settings-panel', overlay && 'dark settings-overlay']}
+  aria-modal="true"
+  aria-busy="false"
+  aria-labelledby="settings-panel-title"
+>
+  <div class="settings-header">
+    <div class="settings-heading">
+      <span class="settings-heading-icon">
+        <Icon name="settings" />
+      </span>
+      <div>
+        <h2 id="settings-panel-title" class="settings-title" data-i18n="settings.title">
+          {t('settings.title')}
+        </h2>
+        <p class="settings-description" data-i18n="settings.subtitle">
+          {t('settings.subtitle')}
+        </p>
+      </div>
+    </div>
+    <IconButton icon="close" labelKey="shortcuts.close" data-dialog-close />
+  </div>
+
+  <p
+    class="settings-status"
+    role="status"
+    aria-live="polite"
+    data-image-status
+    data-i18n="settings.imageProcessing"
+    hidden
+  >
+    {t('settings.imageProcessing')}
+  </p>
+
+  <div
+    role="tablist"
+    class="settings-tabs"
+    aria-label={t('settings.title')}
+    data-i18n-attr="aria-label:settings.title"
+  >
+    {tabs.map((tab, index) => (
+      <button
+        id={`tab-${tab}`}
+        type="button"
+        role="tab"
+        class="settings-tab"
+        data-tab={tab}
+        aria-selected={String(index === 0)}
+        aria-controls={`tabpanel-${tab}`}
+        tabindex={index === 0 ? 0 : -1}
+        data-i18n={`settings.tab.${tab}`}
+      >
+        {t(`settings.tab.${tab}`)}
+      </button>
+    ))}
+  </div>
+
+  <div class="settings-body">
+    <div
+      role="tabpanel"
+      id="tabpanel-animation"
+      aria-labelledby="tab-animation"
+      data-tabpanel="animation"
+    >
+      <div class="settings-context">
+        <span data-i18n="settings.tab.animation">{t('settings.tab.animation')}</span>
+        <p data-animation-name></p>
+      </div>
+      <Slider
+        labelKey="settings.speed"
+        setting="speed"
+        min={0.1}
+        max={3}
+        step={0.1}
+        data-control="speed"
+      />
+      <Slider
+        labelKey="settings.count"
+        setting="count"
+        min={10}
+        max={1000}
+        step={10}
+        data-control="count"
+      />
+      <Slider
+        labelKey="settings.size"
+        setting="size"
+        min={5}
+        max={200}
+        step={1}
+        data-control="size"
+      />
+      <Slider
+        labelKey="settings.opacity"
+        setting="opacity"
+        min={0.1}
+        max={1}
+        step={0.05}
+        data-control="opacity"
+      />
+      <Slider
+        labelKey="settings.brightness"
+        setting="brightness"
+        min={0.2}
+        max={1}
+        step={0.05}
+        data-control="brightness"
+      />
+      <ColorInput labelKey="settings.color" setting="color" data-control="color" />
+      <p class="setting-help" data-when-animation="solid" data-i18n="anim.solid.note" hidden>
+        {t('anim.solid.note')}
+      </p>
+      <div data-control="palette">
+        <Select
+          labelKey="settings.palette"
+          setting="colorPaletteId"
+          options={palettes.map((palette) => ({ value: palette, labelKey: `palette.${palette}` }))}
+        />
+        {[0, 1, 2, 3].map((stop) => (
+          <ColorInput
+            labelKey={`settings.paletteStop.${stop + 1}`}
+            stop={stop}
+            data-when-palette="custom"
+            hidden
+          />
+        ))}
+      </div>
+      <label class="setting-text" data-when-animation="text" hidden>
+        <span class="setting-label" data-i18n="settings.customText">
+          {t('settings.customText')}
+        </span>
+        <input type="text" class="setting-text-input" data-setting="customText" />
+      </label>
+      <FileField
+        labelKey="settings.customImage"
+        image="customImageId"
+        data-when-animation="logo"
+        hidden
+      />
+    </div>
+
+    <div role="tabpanel" id="tabpanel-oled" aria-labelledby="tab-oled" data-tabpanel="oled" hidden>
+      <div class="settings-context">
+        <span data-i18n="settings.tab.oled">{t('settings.tab.oled')}</span>
+        <p data-i18n="settings.intro.oled">{t('settings.intro.oled')}</p>
+      </div>
+      <ColorInput labelKey="settings.background" setting="background" />
+      <Toggle labelKey="settings.gradient" setting="gradientBackground" />
+      <Select
+        labelKey="settings.fps"
+        setting="fpsLimit"
+        type="number"
+        options={[
+          { value: '30', label: '30' },
+          { value: '60', label: '60' },
+          { value: '120', label: '120' },
+          { value: '0', label: '∞' },
+        ]}
+      />
+      <Toggle labelKey="settings.showFps" setting="showFps" />
+      <Toggle labelKey="settings.antiBurnIn" setting="antiBurnIn" />
+      <p class="setting-help" data-i18n="settings.antiBurnIn.desc">
+        {t('settings.antiBurnIn.desc')}
+      </p>
+      <Button data-action="true-black" data-i18n="settings.trueBlack">
+        {t('settings.trueBlack')}
+      </Button>
+      <FileField labelKey="settings.background" image="backgroundImageId" />
+    </div>
+
+    <div
+      role="tabpanel"
+      id="tabpanel-playlist"
+      aria-labelledby="tab-playlist"
+      data-tabpanel="playlist"
+      hidden
+    >
+      <div class="settings-context">
+        <span data-i18n="settings.tab.playlist">{t('settings.tab.playlist')}</span>
+        <p data-i18n="settings.intro.playlist">{t('settings.intro.playlist')}</p>
+      </div>
+      <div class="settings-playlist">
+        <p class="sr-only" data-i18n="settings.playlist">
+          {t('settings.playlist')}
+        </p>
+        <div class="playlist-grid">
+          {animations.map((animation) => (
+            <label class="playlist-choice">
+              <input type="checkbox" data-playlist={animation.id} />
+              <span data-i18n={`anim.${animation.id}`}>{t(`anim.${animation.id}`)}</span>
+            </label>
+          ))}
+        </div>
+        <div class="settings-playlist-options">
+          <Slider labelKey="settings.autoSwitch" setting="autoSwitch" min={0} max={120} step={5} />
+          <Select
+            labelKey="settings.playlistMode"
+            setting="playlistMode"
+            options={[
+              { value: 'sequential', labelKey: 'settings.playlistMode.sequential' },
+              { value: 'random', labelKey: 'settings.playlistMode.random' },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+
+    <div
+      role="tabpanel"
+      id="tabpanel-general"
+      aria-labelledby="tab-general"
+      data-tabpanel="general"
+      hidden
+    >
+      <div class="settings-context">
+        <span data-i18n="settings.tab.general">{t('settings.tab.general')}</span>
+        <p data-i18n="settings.intro.general">{t('settings.intro.general')}</p>
+      </div>
+      <Select
+        labelKey="settings.theme"
+        setting="theme"
+        options={[
+          { value: 'dark', labelKey: 'settings.theme.dark' },
+          { value: 'light', labelKey: 'settings.theme.light' },
+          { value: 'system', labelKey: 'settings.theme.system' },
+        ]}
+      />
+      <Select
+        labelKey="settings.lang"
+        setting="lang"
+        options={[
+          { value: 'en', label: 'English' },
+          { value: 'pt', label: 'Português' },
+        ]}
+      />
+      <Button class="settings-reset" variant="secondary" data-action="reset">
+        <Icon name="reset" />
+        <span data-i18n="settings.reset">{t('settings.reset')}</span>
+      </Button>
+    </div>
+
+    <p class="settings-error" role="alert" data-upload-error hidden></p>
+  </div>
+</dialog>

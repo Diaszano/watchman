@@ -63,5 +63,5 @@ This project implements the following security hardening:
 - **Trivy vulnerability scanning** — CI gates on fixable HIGH/CRITICAL CVEs
 - **SBOM generation** — Software Bill of Materials attached to every release
 - **`no-new-privileges`** — Docker security option prevents privilege escalation
-- **Dependabot** — automated dependency updates for npm, Docker, and GitHub
+- **Dependabot** — automated dependency updates for Bun, Docker, and GitHub
   Actions
