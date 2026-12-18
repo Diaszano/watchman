@@ -1,0 +1,3 @@
+# Run package binaries (astro, eslint, ...) on Bun even when a Node is on PATH, as on CI runners
+[run]
+bun = true

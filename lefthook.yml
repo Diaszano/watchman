@@ -5,11 +5,11 @@ pre-commit:
       run: bun run check:branch
     prettier:
       glob: '*.{js,mjs,cjs,ts,mts,cts,css,astro,json,html,yml,yaml,md}'
-      run: bunx prettier --write {staged_files}
+      run: bunx --bun prettier --write {staged_files}
       stage_fixed: true
     eslint:
       glob: '*.{js,mjs,cjs,ts,mts,cts,astro}'
-      run: bunx eslint --fix {staged_files}
+      run: bunx --bun eslint --fix {staged_files}
       stage_fixed: true
     actionlint:
       glob: '.github/workflows/*.{yml,yaml}'
@@ -18,7 +18,7 @@ pre-commit:
 commit-msg:
   commands:
     commitlint:
-      run: bunx commitlint --edit {1}
+      run: bunx --bun commitlint --edit {1}
 
 pre-push:
   parallel: true
