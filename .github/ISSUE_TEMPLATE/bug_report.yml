@@ -93,7 +93,7 @@ body:
       options:
         - Docker (production image)
         - Docker (dev container)
-        - Local development (npm run dev)
+        - Local development (bun run dev)
         - Built static files
         - Other
     validations:

@@ -71,41 +71,41 @@ O canvas acompanha a proporção de pixels do dispositivo, limitada a 2 para man
 
 ## Tecnologias
 
-TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Biome · Prettier · Docker · Nginx.
+TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Bun · ESLint · Prettier · Docker · Nginx.
 
 ---
 
 ## Instalação
 
-Requer Node.js 24 (execute `nvm use` se o nvm estiver instalado).
+Requer as ferramentas fixadas no [`mise.toml`](mise.toml) (execute `mise install` com o [mise](https://mise.jdx.dev/)).
 
 ```bash
 git clone https://github.com/Diaszano/watchman.git
 cd watchman
-npm ci
+bun install
 ```
 
-Use `npm install` somente ao alterar dependências intencionalmente, pois esse comando atualiza o `package-lock.json`.
+Use `bun install --frozen-lockfile` para instalar exatamente o que o `bun.lock` registra; um `bun install` simples pode atualizar o lockfile.
 
 ### Desenvolvimento
 
 ```bash
-npm run dev        # servidor de desenvolvimento Vite em http://localhost:5173
+bun run dev        # servidor de desenvolvimento Vite em http://localhost:5173
 ```
 
 ### Outros comandos
 
 ```bash
-npm run build        # verifica os tipos e gera a versão de produção em dist/
-npm run preview      # abre uma prévia da versão de produção
-npm run lint         # executa o linter Biome
-npm run format       # formata com Prettier
-npm run format:check # verifica a formatação sem modificar arquivos
-npm test             # executa o Vitest
-npm run test:watch   # executa o Vitest em modo de observação
-npm run test:commits # valida as mensagens dos commits locais
-npm run test:release # valida a configuração de release
-npm run audit:production # verifica vulnerabilidades nas dependências de produção
+bun run build        # verifica os tipos e gera a versão de produção em dist/
+bun run preview      # abre uma prévia da versão de produção
+bun run lint         # executa o ESLint
+bun run format       # formata com Prettier
+bun run format:check # verifica a formatação sem modificar arquivos
+bun run test         # executa o Vitest
+bun run test:watch   # executa o Vitest em modo de observação
+bun run test:commits # valida as mensagens dos commits locais
+bun run test:release # valida a configuração de release
+bun run audit:production # verifica vulnerabilidades nas dependências de produção
 ```
 
 ## Como contribuir
@@ -118,7 +118,15 @@ fix(canvas): correct rendering behavior
 chore(ci): maintain automation
 ```
 
-O `npm ci` configura o hook `commit-msg` do Husky. As mesmas regras são verificadas em todos os commits de pull requests no CI.
+O `bun install` instala os hooks de git do [Lefthook](https://lefthook.dev/):
+
+| Etapa        | O que roda                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `pre-commit` | Nome da branch, Prettier e ESLint nos arquivos preparados; actionlint nos workflows alterados |
+| `commit-msg` | commitlint                                                                                    |
+| `pre-push`   | Typecheck e testes                                                                            |
+
+As mesmas regras são verificadas em todos os pull requests no CI. Num clone feito antes da troca do Husky, execute `git config --unset core.hooksPath` uma vez para o Lefthook conseguir instalar os hooks.
 
 Consulte o [CONTRIBUTING.md](CONTRIBUTING.md) para conhecer o fluxo de desenvolvimento, a política de branches e a lista de verificação para pull requests.
 
@@ -144,9 +152,9 @@ Para implantação remota, sirva a aplicação por HTTPS, normalmente por meio d
 
 ## Implantação em produção
 
-O `Dockerfile` usa uma compilação em múltiplos estágios com imagens-base fixadas por digest: Node.js 24 LTS gera os arquivos estáticos e o NGINX 1.30.3 Alpine Slim serve apenas o conteúdo de `dist/`. O contêiner é executado com o usuário não root `nginx` na porta 8080, fornece o endpoint `/health`, usa um sistema de arquivos raiz somente leitura no Compose e envia cabeçalhos básicos de segurança para o navegador. O `nginx.conf` também configura compressão, cache imutável para arquivos com hash, fallback da SPA e revalidação do shell da aplicação e dos metadados da PWA.
+O `Dockerfile` usa uma compilação em múltiplos estágios: o Bun (na versão fixada no `mise.toml`) gera os arquivos estáticos e o NGINX 1.30.3 Alpine Slim serve apenas o conteúdo de `dist/`. O contêiner é executado com o usuário não root `nginx` na porta 8080, fornece o endpoint `/health`, usa um sistema de arquivos raiz somente leitura no Compose e envia cabeçalhos básicos de segurança para o navegador. O `nginx.conf` também configura compressão, cache imutável para arquivos com hash, fallback da SPA e revalidação do shell da aplicação e dos metadados da PWA.
 
-As imagens-base usam tags fixadas por hashes imutáveis no `Dockerfile` e no `Dockerfile.dev`. Ao atualizar um hash, reconstrua a imagem e execute a verificação local do contêiner e a análise do Trivy antes da publicação.
+A imagem-base do NGINX é fixada por um hash imutável e a do Bun segue o `mise.toml`. Ao atualizar qualquer uma delas, reconstrua a imagem e execute a verificação local do contêiner e a análise do Trivy antes da publicação.
 
 A compilação de produção também atualiza pacotes Alpine com `apk upgrade`. Essas atualizações dependem dos pacotes disponíveis no repositório Alpine no momento da compilação, portanto fixar o digest da imagem-base não garante resultados idênticos.
 
@@ -191,7 +199,7 @@ src/
 
 ## Segurança
 
-Para relatar uma vulnerabilidade em privado, consulte a [política de segurança](SECURITY.md). Execute `npm audit` para verificar também as ferramentas de desenvolvimento; `npm run audit:production` verifica as dependências de execução.
+Para relatar uma vulnerabilidade em privado, consulte a [política de segurança](SECURITY.md). Execute `bun audit` para verificar também as ferramentas de desenvolvimento; `bun run audit:production` verifica as dependências de execução.
 
 ## Licença
 

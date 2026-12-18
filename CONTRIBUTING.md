@@ -23,40 +23,43 @@ you get started.
    cd watchman
    ```
 
-2. **Use Node.js 24** (`nvm use`), then **install the locked dependencies** (this also sets up Husky git hooks):
+2. **Install the tools pinned in `mise.toml`** (`mise install`), then **install the locked dependencies** (this also installs the Lefthook git hooks):
 
    ```bash
-   npm ci
+   bun install --frozen-lockfile
    ```
 
-   Use `npm install` only when intentionally changing dependencies and the lockfile.
+   Use a plain `bun install` only when intentionally changing dependencies and the lockfile.
 
 3. **Start the dev server:**
 
    ```bash
-   npm run dev        # Vite dev server with HMR at http://localhost:5173
+   bun run dev        # Vite dev server with HMR at http://localhost:5173
    ```
 
 ## Coding Standards
 
 - **TypeScript** — strict mode, no `any` unless absolutely necessary
-- **Biome** — run `npm run lint` to check for issues
-- **Prettier** — run `npm run format` to auto-format code
-- Configurations are in [biome.json](biome.json) and
+- **ESLint** — run `bun run lint` to check for issues (`bun run lint:fix` fixes what it can)
+- **Prettier** — run `bun run format` to auto-format code
+- Configurations are in [eslint.config.mjs](eslint.config.mjs) and
   [.prettierrc.json](.prettierrc.json)
 
 Please ensure both pass before submitting a PR. Use `format` to fix files and
 `format:check` to run the same non-modifying check used by CI:
 
 ```bash
-npm run lint
-npm run format:check
+bun run lint
+bun run format:check
 ```
 
 ## Commit Convention
 
 This project follows [Conventional Commits](https://www.conventionalcommits.org/).
-A Husky `commit-msg` hook validates your commits automatically.
+Lefthook hooks check your work automatically: the branch name, Prettier and ESLint before each
+commit, commitlint on the message, and typecheck and tests before each push. Branch names follow
+`<type>/<kebab-case-description>` (for example, `feat/add-clock-mode`), and commits to `main` are
+blocked. In a clone made before the move from Husky, run `git config --unset core.hooksPath` once.
 
 ### Format
 
@@ -147,11 +150,11 @@ and the container image. There is no release pull request.
 Run the test suite:
 
 ```bash
-npm test              # Run tests once
-npm run test:watch    # Watch mode for development
-npm run test:release  # Validate semantic-release configuration
-npm run audit:production # Audit runtime dependencies
-npm run build         # Type-check and build the production bundle
+bun run test          # Run tests once
+bun run test:watch    # Watch mode for development
+bun run test:release  # Validate semantic-release configuration
+bun run audit:production # Audit runtime dependencies
+bun run build         # Type-check and build the production bundle
 ```
 
 We use [Vitest](https://vitest.dev/) with

@@ -23,7 +23,7 @@ updates:
         patterns: ['*']
 
   # Dependencies that ship in the artifact use "fix", so semantic-release cuts a version
-  - package-ecosystem: 'npm'
+  - package-ecosystem: 'bun'
     directory: '/'
     schedule:
       interval: 'weekly'
@@ -35,7 +35,7 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - 'dependencies'
-      - 'npm'
+      - 'bun'
     commit-message:
       prefix: 'fix'
       prefix-development: 'chore'
@@ -65,6 +65,9 @@ updates:
     commit-message:
       prefix: 'fix'
       include: 'scope'
+    ignore:
+      # Bun's version must match mise.toml, which Dependabot cannot update
+      - dependency-name: 'oven/bun'
     groups:
       docker-minor-patch:
         patterns: ['*']
