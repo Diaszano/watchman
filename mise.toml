@@ -17,6 +17,8 @@ run = ["bun run audit:production", "bun run test", "bun run test:release"]
 run = "bun run typecheck"
 
 [tasks.build]
+# astro sync and astro build share Vite's dependency cache in node_modules/.astro; in parallel they race (ENOTEMPTY)
+depends = ["typecheck"]
 run = "bun run build"
 
 # .github/workflows/ci.yml runs this same task.
