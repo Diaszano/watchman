@@ -186,7 +186,7 @@ Conventional Commits determine the next version: `fix`, `perf`, and `revert` cre
 
 Keep the default GitHub Actions permissions read-only. The release commit, tag and GitHub Release are created with the token of the release GitHub App (`RELEASE_APP_ID` variable and `RELEASE_APP_PRIVATE_KEY` secret); the image job explicitly requests contents and packages write access to publish GHCR images and attach the SBOM.
 
-Protect `main` with pull requests and the `pr-checks` (branch name, pull request title and commits), `quality` (formatting, lint, production dependency audit, tests, release configuration and build), `Dependency Review`, and `Container security` checks.
+Protect `main` with pull requests and the `pr-checks` (branch name, pull request title and commits), `quality` (formatting, lint, production dependency audit, tests, release configuration and build), `e2e` (browser tests against the production container), `Dependency Review`, and `Container security` checks.
 
 ---
 

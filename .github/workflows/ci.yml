@@ -13,7 +13,7 @@ concurrency:
 permissions:
   contents: read
 
-# Job ids double as the check names a "main" ruleset requires (pr-checks, quality);
+# Job ids double as the check names a "main" ruleset requires (pr-checks, quality, e2e);
 # renaming them, or giving them a `name:`, changes the names the ruleset has to require
 jobs:
   pr-checks:
@@ -116,7 +116,7 @@ jobs:
         run: |
           docker run --detach --rm --name watchman-e2e --publish 127.0.0.1:8080:8080 watchman:ci
           for _ in {1..30}; do
-            curl --fail --silent http://127.0.0.1:8080/health >/dev/null && exit 0
+            curl --fail --silent --max-time 2 http://127.0.0.1:8080/health >/dev/null && exit 0
             sleep 1
           done
           echo "Container did not answer /health within 30 seconds" >&2

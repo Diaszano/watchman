@@ -33,7 +33,7 @@ junit.xml
 *.tsbuildinfo
 
 # Tool caches, temporary files, and logs
-.vite/
+.astro/
 .eslintcache
 .cache/
 .temp/

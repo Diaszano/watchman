@@ -11,7 +11,7 @@ index bcd23ebd993b6a5e72def403896cb865710a6800..4ea4df9dd85141a41038bccfc0a7cdca
 +import * as nodeModule from "node:module";
 +import { existsSync, readFileSync } from "node:fs";
 +import { dirname, join } from "node:path";
-+// Bun has no module.findPackageJSON (Node 23.2+): resolve the entry and walk up to the package's package.json
++// shortcut: Bun has no module.findPackageJSON (Node 23.2+), so resolve the entry with CJS `require` conditions and walk up to package.json; unlike Node's ESM findPackageJSON, an ESM-only package with no `require`/`default` export is reported missing; upgrade when Bun ships findPackageJSON
 +const findPackageJSON = nodeModule.findPackageJSON ?? ((specifier, basePath) => {
 +	let dir;
 +	try {
