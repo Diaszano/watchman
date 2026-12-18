@@ -239,3 +239,89 @@ describe('settings', () => {
     await page.close();
   }, 30_000);
 });
+
+describe('player', () => {
+  const dialogOpen = (page: Page, id: string) =>
+    page.locator(id).evaluate((d) => (d as HTMLDialogElement).open);
+
+  test('draws on the canvas', async () => {
+    const { page, errors } = await open('play/');
+    await page.waitForTimeout(600);
+    const painted = await page.locator('canvas').evaluate((canvas) => {
+      const c = canvas as HTMLCanvasElement;
+      const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      return c.width > 0 && data.some((value) => value !== 0);
+    });
+    expect(painted).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 30_000);
+
+  test('space pauses and resumes, N changes the animation', async () => {
+    const { page } = await open('play/');
+    const label = page.locator('[data-animation-label]');
+    const before = await label.textContent();
+    await page.keyboard.press('n');
+    expect(await label.textContent()).not.toBe(before);
+    await page.keyboard.press('Space');
+    expect(await page.locator('[data-paused]').isVisible()).toBe(true);
+    await page.keyboard.press('Space');
+    expect(await page.locator('[data-paused]').isVisible()).toBe(false);
+    await page.close();
+  }, 30_000);
+
+  test('shortcuts are off while a dialog is open; Escape closes it, then leaves the player', async () => {
+    const { page } = await open('play/');
+    await page.keyboard.press('s');
+    expect(await dialogOpen(page, '#settings-panel')).toBe(true);
+    await page.keyboard.press('Space');
+    expect(await page.locator('[data-paused]').isVisible()).toBe(false);
+    await page.keyboard.press('Escape');
+    expect(await dialogOpen(page, '#settings-panel')).toBe(false);
+    await page.keyboard.press('Escape');
+    await page.waitForURL((url) => !url.pathname.endsWith('/play/'));
+    await page.close();
+  }, 30_000);
+
+  test('the controls hide after three idle seconds and return on activity', async () => {
+    const { page } = await open('play/');
+    const opacity = (value: string) =>
+      page.waitForFunction(
+        (expected) =>
+          getComputedStyle(document.querySelector('[role="toolbar"]')!).opacity === expected,
+        value,
+        { timeout: 6000 },
+      );
+    await page.mouse.move(10, 10);
+    await opacity('1');
+    await opacity('0'); // three idle seconds plus the fade
+    await page.mouse.move(200, 200);
+    await opacity('1');
+    await page.close();
+  }, 30_000);
+
+  test('an uploaded background is shown and survives a reload', async () => {
+    const { page, errors } = await open('play/');
+    await page.keyboard.press('s');
+    await page.locator('[data-tab="oled"]').click();
+    await page.locator('[data-image="backgroundImageId"]').setInputFiles({
+      name: 'pixel.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    const hasImage = () =>
+      page.waitForFunction(() =>
+        (
+          document.querySelector('[data-background]') as HTMLElement
+        ).style.backgroundImage.startsWith('url("blob:'),
+      );
+    await hasImage();
+    await page.reload();
+    await hasImage();
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 30_000);
+});
