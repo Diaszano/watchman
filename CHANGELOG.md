@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/Diaszano/watchman/compare/v1.7.3...v1.8.0) (2026-12-18)
+
+### Features
+
+* rebuild the interface on Astro ([#111](https://github.com/Diaszano/watchman/issues/111)) ([0c2709f](https://github.com/Diaszano/watchman/commit/0c2709f57e9f16dae7e54a7710142f30855786c4))
+
 ## [1.7.3](https://github.com/Diaszano/watchman/compare/v1.7.2...v1.7.3) (2026-12-17)
 
 ### Bug Fixes
