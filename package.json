@@ -38,6 +38,7 @@
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "@unplugin-pwa/core": "^0.0.10",
     "@vite-pwa/astro": "^2.0.5",
     "conventional-changelog-conventionalcommits": "9.3.1",
     "eslint": "^10.16.0",
@@ -55,10 +56,6 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.74.0"
   },
-  "overrides": {
-    "@babel/core": "^7.29.0",
-    "@babel/plugin-transform-runtime": "^7.29.0"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Diaszano/watchman.git"
@@ -67,7 +64,8 @@
     "url": "https://github.com/Diaszano/watchman/issues"
   },
   "homepage": "https://github.com/Diaszano/watchman#readme",
-  "engines": {
-    "node": ">=24 <25"
+  "patchedDependencies": {
+    "@vite-pwa/workbox-build@8.0.15": "patches/@vite-pwa%2Fworkbox-build@8.0.15.patch",
+    "@unplugin-pwa/core@0.0.10": "patches/@unplugin-pwa%2Fcore@0.0.10.patch"
   }
 }

@@ -67,15 +67,20 @@ base_url="http://127.0.0.1:${published_port}"
 [[ "$(curl --fail --silent --show-error "$base_url/health")" == "ok" ]] ||
   fail "health endpoint body must be 'ok'"
 
-curl --fail --silent --show-error "$base_url/player" | grep -q 'id="root"' ||
-  fail "SPA fallback did not serve the application shell"
+http_status() {
+  curl --silent --output /dev/null --write-out '%{http_code}' "$base_url$1"
+}
+
+grep -q '<canvas' <<<"$(curl --fail --silent --show-error "$base_url/play/")" ||
+  fail "/play/ did not serve the player page"
+[[ "$(http_status /player)" == 404 ]] || fail "/player must return 404 (there is no SPA fallback)"
 
 missing_asset_failures=()
 for missing_asset in \
   /missing.js \
   /missing.abcdefghijklmnopq \
   /missing.some-extension; do
-  missing_status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url$missing_asset")"
+  missing_status="$(http_status "$missing_asset")"
   if [[ "$missing_status" != 404 ]]; then
     missing_asset_failures+=("$missing_asset returned $missing_status instead of 404")
   fi
@@ -94,15 +99,23 @@ assert_header "x-content-type-options: nosniff"
 assert_header "x-frame-options: deny"
 assert_header "referrer-policy: no-referrer"
 assert_header "permissions-policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=(), screen-wake-lock=(self)"
-grep -Fq "content-security-policy: default-src 'self';" <<<"$headers" ||
-  fail "missing restrictive Content-Security-Policy"
+# The <meta> of each page carries the hashed script-src and style-src; the header adds what a <meta> cannot set
+grep -Fq "content-security-policy: frame-ancestors 'none'" <<<"$headers" ||
+  fail "missing frame-ancestors Content-Security-Policy header"
 grep -Fq "cache-control: no-cache" <<<"$headers" ||
-  fail "application shell must revalidate"
+  fail "home page must revalidate"
 grep -Eq '^server: nginx/[0-9]' <<<"$headers" &&
   fail "Server header discloses the NGINX version"
 
+play_headers="$(curl --silent --show-error --dump-header - --output /dev/null "$base_url/play/" |
+  tr -d '\r' | tr '[:upper:]' '[:lower:]')"
+grep -Fq "cache-control: no-cache" <<<"$play_headers" ||
+  fail "player page must revalidate"
+
 index_html="$(curl --fail --silent --show-error "$base_url/")"
-asset_path="$(sed -n 's|.*\(/assets/[^"[:space:]]*\).*|\1|p' <<<"$index_html" | head -n 1)"
+grep -Fqi 'http-equiv="content-security-policy"' <<<"$index_html" ||
+  fail "home page is missing its Content-Security-Policy <meta>"
+asset_path="$(sed -n 's|.*\(/_astro/[^"[:space:]]*\).*|\1|p' <<<"$index_html" | head -n 1)"
 [[ -n "$asset_path" ]] || fail "could not discover a fingerprinted asset"
 
 asset_headers="$(curl --silent --show-error --dump-header - --output /dev/null "$base_url$asset_path" |

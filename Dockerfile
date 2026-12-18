@@ -5,6 +5,7 @@ ARG NGINX_IMAGE=nginx:1.30.3-alpine-slim@sha256:d5b51cfc7d55fc7a7bcf4d1d577b9c37
 FROM oven/bun:1.4.5 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
+COPY patches/ patches/
 # --ignore-scripts: "prepare" installs git hooks, and the build context has no .git
 RUN bun install --frozen-lockfile --ignore-scripts
 COPY . .

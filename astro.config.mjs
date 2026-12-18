@@ -49,6 +49,9 @@ export default defineConfig({
           },
         ],
       },
+      // globPatterns already precaches the manifest and icons; adding them again duplicates the entries
+      includeManifest: false,
+      includeManifestIcons: false,
       generateSW: {
         // Two real pages: no SPA fallback, or /play/ would get the home page offline
         navigateFallback: null,

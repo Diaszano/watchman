@@ -47,6 +47,28 @@ jobs:
       - name: Format, lint, test and build
         run: mise run ci
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup project
+        uses: Diaszano/workflows/actions/setup@v2
+        with:
+          install: bun install --frozen-lockfile
+          cache-paths: ~/.bun/install/cache
+          cache-key-files: bun.lock
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser smoke tests
+        run: bun run test:e2e
+
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
