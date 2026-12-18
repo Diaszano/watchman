@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSettings } from '@/stores/settingsStore';
 import { useI18n } from '@/hooks/useI18n';
-import { animations, getAnimation } from '@/animations';
-import { imageStorage } from '@/services/imageStorage';
-import type { PerModeControl } from '@/types';
+import { animations, getAnimation } from '@/lib/animations';
+import { imageStorage } from '@/scripts/image-storage';
+import type { PerModeControl } from '@/lib/types';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { CloseIcon, SettingsIcon, ResetIcon } from './icons';

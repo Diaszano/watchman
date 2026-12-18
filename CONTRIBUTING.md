@@ -157,9 +157,10 @@ bun run audit:production # Audit runtime dependencies
 bun run build         # Type-check and build the production bundle
 ```
 
-We use [Vitest](https://vitest.dev/) with
-[Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
-for React component tests.
+Unit tests for `src/lib` and `src/scripts` live in `tests/` and run with
+`bun test`. React component and hook tests stay next to their source in
+`src/` (`*.test.tsx`) and run with [Vitest](https://vitest.dev/) and
+[Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
 
 When adding new features, please include relevant tests.
 
@@ -185,23 +186,23 @@ Watchman uses a **canvas-first, React-light** approach:
 
 - **React** owns the shell (routing, settings UI, overlays)
 - A single `requestAnimationFrame` loop owns all pixel rendering
-- **`useAnimationLoop`** reads settings each frame via `zustand`'s `getState()`
+- **`useAnimationLoop`** (an adapter over `src/scripts/animation-loop.ts`) reads settings each frame via `zustand`'s `getState()`
   for instant tuning without React re-renders
 - Each **animation is an independent module** exposing a factory
   `() => { draw(frame) }` — state lives in the closure
 
 ### Adding an animation
 
-1. Create a module in `src/animations/` exporting a factory that returns an
+1. Create a module in `src/lib/animations/` exporting a factory that returns an
    `Animation` with `draw(frame: AnimationFrame): void`; import these types
-   from `@/types`.
+   from `@/lib/types`.
 2. Import the factory and add an entry with a unique `id` and `create` in
-   `src/animations/index.ts`. Set `controls` to the relevant subset of
+   `src/lib/animations/index.ts`. Set `controls` to the relevant subset of
    `speed`, `count`, `size`, `opacity`, `brightness`, and `color`; omitting it
    exposes all these controls.
 3. Add `anim.<id>` to both the `en` and `pt` dictionaries in
-   `src/services/i18n.ts`. Missing translations display the raw key.
-4. Optionally add an entry to `previews` in `src/components/AnimationSelector.tsx`
+   `src/lib/i18n.ts`. Missing translations display the raw key.
+4. Optionally add an entry to the `previews` map in `src/lib/animations/previews.ts`
    to customize the icon and category (`classic`, `effects`, or `custom`).
    Without one, the selector uses the `✦` icon and `effects` category.
 

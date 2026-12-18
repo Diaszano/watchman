@@ -1,48 +1,22 @@
-import { animations } from '@/animations';
+import { filterAnimations, previews, type AnimationCategory } from '@/lib/animations/previews';
 import { useSettings } from '@/stores/settingsStore';
 import { useI18n } from '@/hooks/useI18n';
 import { AnimationPreviewCard } from './AnimationPreviewCard';
 import { EmptyState } from './ui/EmptyState';
 import { Button } from './Button';
 
-export const previews: Record<string, [string, 'classic' | 'effects' | 'custom']> = {
-  dvd: ['DVD', 'classic'],
-  solid: ['●', 'classic'],
-  colorCycle: ['◉', 'effects'],
-  clock: ['12:48', 'classic'],
-  particles: ['✦', 'effects'],
-  bubbles: ['○', 'effects'],
-  starfield: ['✧', 'effects'],
-  matrix: ['▦', 'effects'],
-  neon: ['⚡', 'effects'],
-  shapes: ['◇', 'effects'],
-  logo: ['▣', 'custom'],
-  text: ['Aa', 'custom'],
-};
-
 interface Props {
   searchQuery?: string;
-  category?: 'all' | 'classic' | 'effects' | 'custom';
+  category?: AnimationCategory | 'all';
   onClearSearch?: () => void;
 }
 
 export const AnimationSelector = ({ searchQuery = '', category = 'all', onClearSearch }: Props) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const animationId = useSettings((s) => s.animationId);
   const set = useSettings((s) => s.set);
 
-  const query = searchQuery.trim().toLowerCase();
-
-  const filtered = animations.filter((a) => {
-    const itemCategory = previews[a.id]?.[1] ?? 'effects';
-    const matchesCategory = category === 'all' || itemCategory === category;
-    if (!matchesCategory) return false;
-
-    if (!query) return true;
-    const title = t(`anim.${a.id}`).toLowerCase();
-    const catLabel = t(`home.category.${itemCategory}`).toLowerCase();
-    return title.includes(query) || catLabel.includes(query) || a.id.toLowerCase().includes(query);
-  });
+  const filtered = filterAnimations(searchQuery, category, lang);
 
   if (filtered.length === 0) {
     return (

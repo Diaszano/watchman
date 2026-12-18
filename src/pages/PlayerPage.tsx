@@ -19,7 +19,7 @@ import { useWakeLock } from '@/hooks/useWakeLock';
 import { useI18n } from '@/hooks/useI18n';
 import { useSettings } from '@/stores/settingsStore';
 import { useStoredImage } from '@/hooks/useStoredImage';
-import { animationIds } from '@/animations';
+import { animationIds } from '@/lib/animations';
 
 export const PlayerPage = () => {
   const { t } = useI18n();

@@ -1,45 +1,13 @@
 import { useEffect } from 'react';
+import { createWakeLock, wakeLockSupported } from '@/scripts/wake-lock';
 
-const supported = typeof navigator !== 'undefined' && 'wakeLock' in navigator;
-
-/**
- * Holds a screen wake lock while `enabled`. Reacquires automatically after the
- * OS releases it (e.g. tab hidden then shown). Degrades silently when the API
- * is unsupported — callers can surface `supported` to the user.
- */
+/** Holds a screen wake lock while `enabled`; callers can surface `supported` to the user. */
 export const useWakeLock = (enabled: boolean): { supported: boolean } => {
   useEffect(() => {
-    if (!supported || !enabled) return;
-    let sentinel: WakeLockSentinel | null = null;
-    let cancelled = false;
-
-    const acquire = async () => {
-      try {
-        sentinel = await navigator.wakeLock.request('screen');
-        if (cancelled) {
-          await sentinel.release();
-          return;
-        }
-      } catch {
-        // Degrade silently when acquire fails
-      }
-    };
-
-    const onVisible = () => {
-      if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) {
-        void acquire();
-      }
-    };
-
-    void acquire();
-    document.addEventListener('visibilitychange', onVisible);
-
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', onVisible);
-      void sentinel?.release().catch(() => {});
-    };
+    const lock = createWakeLock();
+    lock.setEnabled(enabled);
+    return lock.destroy;
   }, [enabled]);
 
-  return { supported };
+  return { supported: wakeLockSupported };
 };
