@@ -71,7 +71,7 @@ The canvas follows the display's device pixel ratio, capped at 2 for predictable
 
 ## Tech stack
 
-TypeScript · React 19 · Vite · Tailwind CSS v4 · Zustand · Vitest · Bun · ESLint · Prettier · Docker · Nginx.
+TypeScript · Astro · Bun · CSS · zustand (vanilla) · bun test · Playwright · ESLint · Prettier · PWA · Docker · Nginx.
 
 ---
 
@@ -90,19 +90,20 @@ Use `bun install --frozen-lockfile` to install exactly what `bun.lock` records; 
 ### Development
 
 ```bash
-bun run dev        # Vite dev server (HMR) at http://localhost:5173
+bun run dev        # Astro dev server at http://localhost:4321
 ```
 
 ### Other scripts
 
 ```bash
-bun run build      # type-check + production build to dist/
+bun run build      # production build to dist/ (BASE_PATH sets the base: / by default, /watchman/ on Pages)
 bun run preview    # preview the production build
 bun run lint       # ESLint
 bun run format     # Prettier
 bun run format:check # verify Prettier formatting without modifying files
-bun run test       # bun test (lib/scripts) + Vitest (components)
-bun run test:watch # Vitest watch mode
+bun run typecheck  # astro sync + tsc
+bun run test       # bun test (src/lib and src/scripts)
+bun run test:e2e   # Playwright smoke test against a build under /watchman/
 bun run test:commits # validate local commit messages
 bun run test:release # validate the release configuration
 bun run audit:production # audit runtime dependencies
@@ -140,10 +141,10 @@ Run the hardened production image locally:
 docker compose up --build      # http://localhost:8080
 ```
 
-Run the Vite development server with HMR inside a container:
+Run the Astro development server inside a container:
 
 ```bash
-docker compose --profile dev up --build   # http://localhost:5173
+docker compose --profile dev up --build   # http://localhost:4321
 ```
 
 Both Compose services bind to `127.0.0.1` by default, so they are not exposed
@@ -166,7 +167,7 @@ static bundle, then NGINX 1.30.3 Alpine Slim serves only `dist/`. The runtime
 runs as the non-root `nginx` user on port 8080, provides `/health`, uses a
 read-only root filesystem under Compose, and sends baseline browser security
 headers. `nginx.conf` also handles compression, immutable caching for
-fingerprinted assets, SPA fallback, and revalidation for the application shell
+fingerprinted assets, static page routing, and revalidation for the application shell
 and PWA metadata.
 
 The NGINX base image is pinned to an immutable digest, and the Bun image follows
@@ -191,34 +192,34 @@ Protect `main` with pull requests and the `pr-checks` (branch name, pull request
 
 ## Architecture
 
-The render pipeline is intentionally **canvas-first and React-light**: React owns the shell (routing, settings UI, overlays, and background); a single `requestAnimationFrame` loop drives animation pixels.
+Watchman is a static [Astro](https://astro.build/) site with two routes, `/` (animation gallery) and `/play/` (player); the old `/#/play` link redirects to `/play/`. The render pipeline is intentionally **canvas-first**: Astro pages render the markup, plain browser scripts own the behavior, and a single `requestAnimationFrame` loop drives animation pixels.
 
-- `useAnimationLoop` (an adapter over `src/scripts/animation-loop.ts`) reads settings via `zustand`'s `getState()` **each frame**, so tuning is instant without React re-renders. It handles DPR sizing, the FPS cap, tab-visibility pause, and coordinates anti burn-in drift across both canvas and background.
+| Route    | Entry script            |
+| -------- | ----------------------- |
+| `/`      | `src/scripts/home.ts`   |
+| `/play/` | `src/scripts/player.ts` |
+
+Dependencies point one way: `src/pages` use `src/layouts`, `src/components` and `src/scripts`; `src/scripts` use `src/lib`; `src/lib` is pure (no DOM at import time, no `zustand`, no imports from `src/scripts`); `src/components` are `.astro` markup only, with no `<script>`.
+
+- `src/scripts/animation-loop.ts` reads settings via `zustand`'s `getState()` **each frame**, so tuning is instant. It handles DPR sizing, the FPS cap, tab-visibility pause, and coordinates anti burn-in drift across both canvas and background.
 - Each **animation is an independent module** exposing a factory `() => { draw(frame) }`. State lives in the closure and resets on switch. Adding one requires a module, a registry entry in `src/lib/animations/index.ts`, and English/Portuguese names in `src/lib/i18n.ts`; see the [animation contribution guide](CONTRIBUTING.md#adding-an-animation).
-- **Navigation** uses the browser's native hash routing, keeping the two-page flow dependency-free.
-- **Settings** are one strongly-typed store persisted to LocalStorage via `zustand/middleware`; uploaded images are stored separately in IndexedDB.
+- **Navigation** is plain links between the two static pages; every link and `public/` asset goes through `withBase()`, because the site runs at `/` in Docker and at `/watchman/` on GitHub Pages.
+- **Settings** are one strongly-typed store persisted to LocalStorage via `zustand/middleware` (vanilla store); uploaded images are stored separately in IndexedDB.
 
 ### Folder structure
 
 ```text
 src/
- ├── components/   # reusable UI (Button, controls, SettingsPanel, canvas…)
- ├── hooks/        # thin React adapters over src/scripts
- ├── lib/          # DOM-free logic: animations, i18n, settings rules, types, math, color
- ├── pages/        # HomePage, PlayerPage
+ ├── components/   # .astro markup only (Button, controls, SettingsPanel…)
+ ├── layouts/      # Base.astro: head, CSP meta, PWA, shared scripts
+ ├── lib/          # pure rules: animations, i18n, settings, types, math, color
+ ├── pages/        # index.astro (/) and play.astro (/play/)
  ├── scripts/      # browser code: animation loop, wake lock, fullscreen, shortcuts, image storage, settings store
- ├── stores/       # settingsStore (React binding for the settings store)
- ├── styles/       # Tailwind entry
- └── App.tsx
-tests/            # unit tests for src/lib and src/scripts (bun test)
+ └── styles/       # theme.css (tokens) and global.css (named classes)
+tests/            # bun test for src/lib and src/scripts
+tests/e2e/        # Playwright smoke test (smoke.e2e.ts)
 ```
 
----
+### Security headers
 
-## Security
-
-To report a vulnerability privately, see the [security policy](SECURITY.md). Run `bun audit` to inspect development tools too; `bun run audit:production` checks runtime dependencies.
-
-## License
-
-MIT
+The Astro build emits a CSP `<meta>` with the hash of every script and style, so it also works on GitHub Pages. nginx adds a reduced `Content-Security-Policy` header with only what a `<meta>` cannot carry (`frame-ancestors`, `base-uri`, `object-src`, `form-action`). The PWA comes from `@vite-pwa/astro`.

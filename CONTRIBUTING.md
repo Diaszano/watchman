@@ -34,7 +34,7 @@ you get started.
 3. **Start the dev server:**
 
    ```bash
-   bun run dev        # Vite dev server with HMR at http://localhost:5173
+   bun run dev        # Astro dev server at http://localhost:4321
    ```
 
 ## Coding Standards
@@ -73,7 +73,7 @@ blocked. In a clone made before the move from Husky, run `git config --unset cor
 feat: add starfield animation mode
 fix(canvas): correct DPI scaling on ultrawide monitors
 docs: update Docker deployment instructions
-chore(ci): upgrade Node.js to v24
+chore(ci): upgrade Bun to v1.4
 test: add unit tests for playlist shuffle
 refactor(store): simplify settings persistence logic
 perf: reduce particle system memory allocations
@@ -151,25 +151,28 @@ Run the test suite:
 
 ```bash
 bun run test          # Run tests once
-bun run test:watch    # Watch mode for development
+bun run typecheck     # astro sync + tsc
+bun run test:e2e      # Playwright smoke test (builds under /watchman/)
 bun run test:release  # Validate semantic-release configuration
 bun run audit:production # Audit runtime dependencies
-bun run build         # Type-check and build the production bundle
+bun run build         # Build the production site to dist/
 ```
 
 Unit tests for `src/lib` and `src/scripts` live in `tests/` and run with
-`bun test`. React component and hook tests stay next to their source in
-`src/` (`*.test.tsx`) and run with [Vitest](https://vitest.dev/) and
-[Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
+`bun test`. The browser smoke test is `tests/e2e/smoke.e2e.ts`
+([Playwright](https://playwright.dev/)); install the browser once with
+`bunx playwright install chromium`. `bun run test:e2e` builds the site under
+`/watchman/` (as GitHub Pages serves it); set `E2E_ORIGIN` (for example
+`http://127.0.0.1:8080`) to run the same tests against a running container.
 
 When adding new features, please include relevant tests.
 
 ## Docker Development
 
-Run the Vite dev server with HMR inside a container:
+Run the Astro dev server inside a container:
 
 ```bash
-docker compose --profile dev up --build   # http://localhost:5173
+docker compose --profile dev up --build   # http://localhost:4321
 ```
 
 Run the production image locally:
@@ -182,12 +185,15 @@ Both services bind to `127.0.0.1` by default for security.
 
 ## Architecture Notes
 
-Watchman uses a **canvas-first, React-light** approach:
+Watchman is a static Astro site (`/` and `/play/`) with a **canvas-first** approach:
 
-- **React** owns the shell (routing, settings UI, overlays)
+- **`src/pages`** and **`src/layouts`** render the pages; **`src/components`** are `.astro` markup only (no `<script>`)
+- **`src/scripts`** is the browser code; **`src/lib`** holds pure rules and never imports from `src/scripts` or `zustand`
+- **`src/styles`** has `theme.css` (tokens) and `global.css` (named classes, no inline `style=""`: the CSP forbids it)
 - A single `requestAnimationFrame` loop owns all pixel rendering
-- **`useAnimationLoop`** (an adapter over `src/scripts/animation-loop.ts`) reads settings each frame via `zustand`'s `getState()`
-  for instant tuning without React re-renders
+- **`src/scripts/animation-loop.ts`** reads settings each frame via `zustand`'s `getState()`
+  for instant tuning
+- Links and `public/` files always go through `withBase()`: `BASE_PATH` is `/` in Docker and `/watchman/` on GitHub Pages
 - Each **animation is an independent module** exposing a factory
   `() => { draw(frame) }` — state lives in the closure
 
@@ -195,7 +201,7 @@ Watchman uses a **canvas-first, React-light** approach:
 
 1. Create a module in `src/lib/animations/` exporting a factory that returns an
    `Animation` with `draw(frame: AnimationFrame): void`; import these types
-   from `@/lib/types`.
+   from `../types`.
 2. Import the factory and add an entry with a unique `id` and `create` in
    `src/lib/animations/index.ts`. Set `controls` to the relevant subset of
    `speed`, `count`, `size`, `opacity`, `brightness`, and `color`; omitting it
@@ -209,6 +215,12 @@ Watchman uses a **canvas-first, React-light** approach:
 For example, `clock` connects `createClock` to its registry entry, has
 `anim.clock` in both dictionaries, and exposes only speed, size, brightness,
 and color controls.
+
+### Tooling notes
+
+- `bunfig.toml` sets `[run] bun = true`, so package binaries (`astro`, `eslint`, ...) run on Bun even when Node is on `PATH`. Node is not needed; for a direct call use `bunx --bun <bin>`.
+- The CSP is an Astro `<meta>` with hashes plus a reduced header in `nginx.conf`.
+- `patches/` holds two `bun patch` patches, for `@vite-pwa/workbox-build` and `@unplugin-pwa/core` (they work around Bun lacking `findPackageJSON` from `node:module`). When either package is bumped, `bun install --frozen-lockfile` fails until the patch is regenerated with `bun patch <pkg>` and `bun patch --commit`; check `patchedDependencies` in `package.json`.
 
 See the [README](README.md) for the full architecture overview.
 
