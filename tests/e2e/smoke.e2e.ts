@@ -337,3 +337,41 @@ describe('player', () => {
     await page.close();
   }, 30_000);
 });
+
+describe('pwa', () => {
+  test('ships the manifest and its icons', async () => {
+    const { page } = await open('');
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+    const manifest = await page.evaluate(async (url) => (await fetch(url!)).json(), href);
+    expect(manifest.name).toBe('Watchman');
+    expect(manifest.display).toBe('fullscreen');
+    expect(manifest.icons).toHaveLength(4);
+    for (const icon of manifest.icons) {
+      const status = await page.evaluate(
+        async (src) =>
+          (
+            await fetch(
+              new URL(src, document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href),
+            )
+          ).status,
+        icon.src,
+      );
+      expect(status).toBe(200);
+    }
+    await page.close();
+  }, 30_000);
+
+  test('both pages open offline, each with its own content', async () => {
+    const { page, errors } = await open('');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload(); // now controlled by the worker
+    await page.context().setOffline(true);
+    await page.goto(page.url().replace(/\/$/, '') + '/play/');
+    expect(await page.locator('canvas').count()).toBe(1);
+    await page.goBack();
+    expect(await page.locator('.animation-card').count()).toBe(12);
+    await page.context().setOffline(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 60_000);
+});

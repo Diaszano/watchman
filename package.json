@@ -38,6 +38,7 @@
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "@vite-pwa/astro": "^2.0.5",
     "conventional-changelog-conventionalcommits": "9.3.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",

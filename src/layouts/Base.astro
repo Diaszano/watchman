@@ -1,6 +1,7 @@
 ---
 import { createHash } from 'node:crypto';
 import '../styles/global.css';
+import { pwaInfo } from 'virtual:pwa-info';
 import { withBase } from '../lib/url';
 interface Props {
   title: string;
@@ -36,6 +37,11 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
     <link rel="apple-touch-icon" href={withBase('/icons/icon-192.png')} />
     <link rel="icon" type="image/png" sizes="192x192" href={withBase('/icons/icon-192.png')} />
     <script is:inline set:html={themeScript} />
+    {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
+    <script>
+      import { registerSW } from 'virtual:pwa-register';
+      registerSW({ immediate: true });
+    </script>
   </head>
   <body>
     <slot />
