@@ -1,6 +1,6 @@
 # The tasks call the scripts of package.json.
 [tools]
-bun = "1.4.5" # the Dockerfiles use the same oven/bun image
+bun = "1.5.0" # the Dockerfiles use the same oven/bun image
 actionlint = "1.7.12"
 shellcheck = "0.12.0" # actionlint runs it on the workflow scripts
 
